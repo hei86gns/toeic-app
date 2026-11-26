@@ -503,6 +503,8 @@ const CONFIG = {
     blockMaxMinutes: 15,
     vocabQuestionCountPerBlock: 10,
     sundayModule: 'speedPractice',
+    prevDayFirstPenalty: 0.25, // 前日の先頭ブロックと同じモジュールが選ばれる重み倍率
+    prevDayPenalty: 0.6,       // 前日に出たモジュールが選ばれる重み倍率
   },
   streaks: { milestones: [5, 10, 30] },
   selfDiagnosisLevels: [
@@ -1079,7 +1081,7 @@ function moduleScoresFromRanking(ranking, config) {
   return scores;
 }
 
-function pickModuleQueue(ranking, flags, config) {
+function pickModuleScores(ranking, flags, config) {
   const scores = moduleScoresFromRanking(ranking, config);
   if (flags.foundationGate) {
     scores.grammar = (scores.grammar || 0) + 50;
@@ -1088,8 +1090,14 @@ function pickModuleQueue(ranking, flags, config) {
   if (flags.p7bTimeSuspect) {
     scores.closeReading = (scores.closeReading || 0) + 30;
   }
-  const ids = Object.keys(scores).filter((id) => scores[id] > 0).sort((a, b) => scores[b] - scores[a]);
-  return ids.length ? ids : ['speedPractice'];
+  Object.keys(scores).forEach((id) => { if (!(scores[id] > 0)) delete scores[id]; });
+  if (!Object.keys(scores).length) scores.speedPractice = 1;
+  return scores;
+}
+
+function pickModuleQueue(ranking, flags, config) {
+  const scores = pickModuleScores(ranking, flags, config);
+  return Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
 }
 
 function pickNextGrammarUnit(progress, units) {
@@ -1097,14 +1105,64 @@ function pickNextGrammarUnit(progress, units) {
   return incomplete || units[0];
 }
 
-function buildDayBlocks(moduleQueue, dayIndex, minutesBudget, config, data) {
+// 再現できる乱数（同じseedなら同じ並び）。週の途中で開き直してもメニューが変わらないようにするため
+function makeSeededRandom(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hashString(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+// その週の月曜日（YYYY-MM-DD）
+function weekStartKey(date) {
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  d.setDate(d.getDate() - jsDayToAppIndex(d.getDay()));
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// 優先度スコアに比例した重み付き抽選で1日の並びを決める。
+// 前日に出たモジュールは選ばれにくくし（特に前日の先頭）、連日同じ並びになるのを防ぐ。
+function orderModulesForDay(scores, prevDayIds, rand, config) {
+  const rules = config.menuRules;
+  const prevFirst = prevDayIds[0];
+  const weights = {};
+  Object.keys(scores).forEach((id) => {
+    let w = scores[id];
+    if (id === prevFirst) w *= rules.prevDayFirstPenalty;
+    else if (prevDayIds.includes(id)) w *= rules.prevDayPenalty;
+    weights[id] = w;
+  });
+  const order = [];
+  const pool = Object.keys(weights);
+  while (pool.length) {
+    const total = pool.reduce((s, id) => s + weights[id], 0);
+    let r = rand() * total;
+    let k = 0;
+    for (; k < pool.length - 1; k++) { r -= weights[pool[k]]; if (r <= 0) break; }
+    order.push(pool[k]);
+    pool.splice(k, 1);
+  }
+  return order;
+}
+
+function buildDayBlocks(moduleOrder, minutesBudget, config, data) {
   const blocks = [];
   let remaining = minutesBudget;
   const grammarUnit = pickNextGrammarUnit(data.progress, GRAMMAR_UNITS);
   const maxBlocksPerDay = 4;
   let i = 0;
   while (remaining >= config.menuRules.blockMinMinutes && blocks.length < maxBlocksPerDay) {
-    const modId = moduleQueue[(dayIndex + i) % moduleQueue.length];
+    const modId = moduleOrder[i % moduleOrder.length];
     i++;
     const mod = config.modules[modId];
     const minutes = Math.min(mod.defaultMinutes, Math.max(config.menuRules.blockMinMinutes, remaining), config.menuRules.blockMaxMinutes);
@@ -1124,19 +1182,42 @@ function buildDayBlocks(moduleQueue, dayIndex, minutesBudget, config, data) {
   return blocks;
 }
 
-function generateWeeklyMenu(user, config, diagnosis, data) {
-  const moduleQueue = pickModuleQueue(diagnosis.ranking, diagnosis.flags, config);
+// variant: 「メニュー再生成」を押すたびに+1。同じ週・同じvariantなら同じメニューになる
+function generateWeeklyMenu(user, config, diagnosis, data, variant) {
+  variant = variant || 0;
+  const scores = pickModuleScores(diagnosis.ranking, diagnosis.flags, config);
   const perDayMinutes = Math.round(user.timeBudgetMin / 7);
+  const rand = makeSeededRandom(hashString(`${weekStartKey(new Date())}#${variant}`));
+  let prevIds = [];
   const days = config.menuRules.dayLabels.map((label, idx) => {
     if (idx === 6) {
       const mod = config.modules[config.menuRules.sundayModule];
       const minutes = Math.min(mod.defaultMinutes, config.menuRules.blockMaxMinutes);
       return { day: label, blocks: [{ moduleId: mod.id, label: mod.label, kpi: mod.kpiTemplate, minutes, method: mod.method, subLabel: '予備／通し演習または休養' }] };
     }
-    return { day: label, blocks: buildDayBlocks(moduleQueue, idx, perDayMinutes, config, data) };
+    const blocks = buildDayBlocks(orderModulesForDay(scores, prevIds, rand, config), perDayMinutes, config, data);
+    prevIds = blocks.map((b) => b.moduleId);
+    return { day: label, blocks };
   });
   const totalMinutes = days.reduce((sum, d) => sum + d.blocks.reduce((s, b) => s + b.minutes, 0), 0);
-  return { phase: diagnosis.phase, generatedDate: new Date().toISOString().slice(0, 10), totalMinutes, days };
+  return { phase: diagnosis.phase, generatedDate: new Date().toISOString().slice(0, 10), totalMinutes, days, variant };
+}
+
+function menuSignature(menu) {
+  return menu.days.map((d) => d.blocks.map((b) => b.moduleId).join(',')).join('|');
+}
+
+// 再生成：今と違う並びが出るまでvariantを進める（モジュールが1種類しかない等で変えようがない場合は諦める）
+function regenerateWeeklyMenu(user, config, diagnosis, data, current) {
+  const before = current ? menuSignature(current) : '';
+  let variant = current ? (current.variant || 0) : 0;
+  let menu = null;
+  for (let tries = 0; tries < 12; tries++) {
+    variant++;
+    menu = generateWeeklyMenu(user, config, diagnosis, data, variant);
+    if (menuSignature(menu) !== before) break;
+  }
+  return menu;
 }
 
 /* ==================== 7. 語彙モジュール ==================== */
@@ -3693,7 +3774,12 @@ const ACTIONS = {
     location.hash = '#/diagnosis';
   },
   reportP7b: (d) => { setP7bSelfReport(d.status); render(); },
-  regenerateMenu: () => { APP_STATE.weeklyMenu = null; render(); },
+  regenerateMenu: () => {
+    const diagnosis = APP_STATE.diagnosis || runDiagnosis(DATA.user, CONFIG);
+    APP_STATE.weeklyMenu = regenerateWeeklyMenu(DATA.user, CONFIG, diagnosis, DATA, APP_STATE.weeklyMenu);
+    APP_STATE.gameToast = '🔀 メニューを作り直しました';
+    render();
+  },
   startGrammarQuiz: (d) => { startGrammarQuiz(d.unitId); location.hash = `#/grammar/${d.unitId}/quiz`; },
   startGrammarReview: () => { startGrammarReviewQuiz(0); location.hash = '#/grammar/review/quiz'; render(); },
   continueGrammarReview: (d) => { startGrammarReviewQuiz(Number(d.offset)); location.hash = '#/grammar/review/quiz'; render(); },
