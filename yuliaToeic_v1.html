@@ -213,8 +213,28 @@ details p, details li{ font-size:0.875rem; }
 .care-check{ position:absolute; top:4px; right:6px; font-size:0.875rem; }
 .pet-name{ font-weight:700; margin:2px 0 0; }
 .pet-rename{ border:none; background:none; font-size:0.875rem; cursor:pointer; padding:4px; }
-.pet-card .cat-stage{ height:218px; }
-.pet-card .cat-say{ top:16px; font-size:0.9375rem; }
+.pet-card{ padding:14px 14px 12px; }
+.pet-card .cat-stage{ height:150px; margin:2px 0 4px; }
+.pet-card .cat-say{ top:8px; font-size:0.875rem; }
+/* ホームのお世話ボタンは横並びの細いボタンにして、下の語彙/文法が見えるようにする */
+.pet-card .care-grid{ margin-top:10px; gap:6px; }
+.pet-card .care-btn{ flex-direction:row; justify-content:center; gap:4px; padding:9px 2px; border-radius:12px; }
+.pet-card .care-icon{ font-size:1.25rem; }
+.pet-card .care-label{ font-size:0.875rem; }
+.pet-card .care-sub{ display:none; }
+.pet-card .care-check{ top:-6px; right:-2px; font-size:0.75rem; }
+.pet-card .journey-next{ margin-top:10px; padding:8px 12px; }
+/* ホームの語彙/文法ボタン */
+.study-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+.study-tile{ display:flex; align-items:center; gap:10px; padding:12px; border-radius:16px; background:var(--card);
+  border:1px solid rgba(128,128,128,.18); color:var(--text); text-decoration:none; box-shadow:0 3px 10px rgba(30,20,60,.06); }
+.study-tile:active{ transform:scale(.97); }
+.study-tile .st-icon{ flex:none; width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.375rem; }
+.study-tile.vocab .st-icon{ background:linear-gradient(160deg,#6b8cff,#3b5bfd); }
+.study-tile.grammar .st-icon{ background:linear-gradient(160deg,#a58bff,#7a5cff); }
+.study-tile .st-body{ display:flex; flex-direction:column; min-width:0; }
+.study-tile .st-label{ font-weight:800; font-size:0.9375rem; }
+.study-tile .st-sub{ font-size:0.75rem; color:var(--muted); }
 .xp-bar{ height:12px; background:rgba(128,128,128,.2); border-radius:6px; overflow:hidden; margin:0 0 4px; }
 .xp-fill{ height:100%; background:linear-gradient(90deg, var(--accent-warm), var(--primary)); border-radius:6px; }
 .xp-fill.grow{ animation:xp-grow 1s ease-out both; }
@@ -2894,7 +2914,7 @@ function renderHome(app) {
       </div>
       <div class="cat-stage tappable idle-live" data-action="tapPet" role="button" aria-label="ねこをなでる">
         ${catSayHtml(speech, { id: 'pet-speech' })}
-        ${catHtml(stage, { mood, size: 185 })}
+        ${catHtml(stage, { mood, size: 130 })}
       </div>
       <p class="pet-name">${g.petName ? escapeHtml(g.petName) : `${stage.name}<span class="muted">（なまえをつけてね）</span>`}
         <button class="pet-rename" data-action="renamePet" aria-label="なまえを変える">✏️</button></p>
@@ -2902,6 +2922,10 @@ function renderHome(app) {
       <p class="muted" style="margin:0;">なかよしLv.${info.level + 1}まで あと ${info.needed - info.current} XP</p>
       <div class="care-grid">${careButtons}</div>
       ${journeyNextHtml()}
+    </div>
+    <div class="study-grid">
+      <a class="study-tile vocab" href="#/vocab"><span class="st-icon">🔤</span><span class="st-body"><span class="st-label">語彙をやる</span><span class="st-sub">カード・クイズ</span></span></a>
+      <a class="study-tile grammar" href="#/grammar"><span class="st-icon">📐</span><span class="st-body"><span class="st-label">文法をやる</span><span class="st-sub">解説・4択</span></span></a>
     </div>
     ${testDue ? `
       <div class="card test-invite">
@@ -2921,10 +2945,6 @@ function renderHome(app) {
       <h2>今日のミッション <span class="muted">${doneCount}/${missions.items.length}</span></h2>
       ${missionRows}
       <p class="muted" style="margin:8px 0 0;">${missions.bonusClaimed ? '🍰 今日のごちそうはもらったよ！' : `全部クリアでごちそうボーナス +${CONFIG.game.missionBonusXp} XP 🍰`}</p>
-    </div>
-    <div class="row-flex" style="margin-bottom:12px;">
-      <a class="btn secondary" href="#/vocab">語彙をやる</a>
-      <a class="btn secondary" href="#/grammar">文法をやる</a>
     </div>
     ${diagnosed ? `<details class="card home-menu"${APP_STATE.homeMenuOpen ? ' open' : ''}>
       <summary data-action="toggleHomeMenu">📅 今日の学習メニュー（しっかりやりたい日に）</summary>
