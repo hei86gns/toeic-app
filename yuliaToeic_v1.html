@@ -76,6 +76,11 @@ input[type=range]{ width:100%; height:32px; accent-color:var(--primary); }
 .segmented{ display:flex; border:1px solid var(--primary); border-radius:14px; overflow:hidden; margin-bottom:14px; }
 .segmented button{ flex:1; padding:10px; border:none; background:transparent; color:var(--primary); font-weight:700; font-size:0.875rem; }
 .segmented button.active{ background:var(--primary); color:#fff; }
+.voice-row{ display:flex; flex-direction:column; gap:4px; margin-bottom:10px; font-size:0.85rem; font-weight:700; }
+.voice-row select{ width:100%; padding:10px; border:1px solid var(--primary); border-radius:12px; background:transparent; color:inherit; font-size:0.9rem; }
+.voice-help{ margin-top:12px; font-size:0.85rem; }
+.voice-help summary{ cursor:pointer; font-weight:700; color:var(--primary); }
+.voice-help ol{ padding-left:1.3em; margin:8px 0; line-height:1.6; }
 .center{ text-align:center; }
 .row-flex{ display:flex; gap:8px; }
 .row-flex .btn{ flex:1; }
@@ -1459,7 +1464,7 @@ const DEFAULT_DATA = {
             journeyInitialized: false,
             tests: [] },                 // ちからだめしの記録 [{date, correct, total}]
   },
-  settings: { fontScale: 'medium', soundOn: true, vocabLevel: 'all', speakAuto: true, speakAccent: 'en-US' },
+  settings: { fontScale: 'medium', soundOn: true, vocabLevel: 'all', speakAuto: true, speakAccent: 'en-US', speakVoice: '', speakVoiceW: '', speakVoiceM: '' },
   // updatedAt=中身が最後に変わった時刻(ms)。syncedAt/syncedUser=クラウドと一致していると分かっている版とそのアカウント
   meta: { schemaVersion: 1, updatedAt: 0, syncedAt: 0, syncedUser: null },
 };
@@ -2501,14 +2506,49 @@ let speechVoices = [];
 function loadSpeechVoices() { if (SPEECH_OK) speechVoices = window.speechSynthesis.getVoices(); }
 if (SPEECH_OK) {
   loadSpeechVoices();
-  window.speechSynthesis.addEventListener('voiceschanged', loadSpeechVoices);
+  window.speechSynthesis.addEventListener('voiceschanged', () => {
+    const before = speechVoices.length;
+    loadSpeechVoices();
+    // 声の一覧はあとから届くことがあるので、設定画面を開いていたら選択肢を作り直す
+    if (speechVoices.length !== before && location.hash.startsWith('#/settings')) render();
+  });
 }
-// 選んだアクセント(en-US/en-GB)の声を選ぶ。端末内蔵(localService)の声を優先
-function pickSpeechVoice(lang) {
-  const norm = (v) => v.lang.replace('_', '-').toLowerCase();
-  const exact = speechVoices.filter((v) => norm(v) === lang.toLowerCase());
-  const pool = exact.length ? exact : speechVoices.filter((v) => norm(v).startsWith('en'));
-  return pool.find((v) => v.localService) || pool[0] || null;
+// 声の名前から男女を推定(Web Speech APIには性別の情報がないため)
+const FEMALE_VOICE_RE = /female|samantha|karen|moira|tessa|serena|victoria|allison|ava|susan|zira|fiona|kate|salli|joanna|kendra|kimberly|martha|catherine|nicky|shelley|sandy|flo|libby|sonia|jenny|aria|emma|zoe|nora|michelle|clara|natasha|hazel|linda|heather|elizabeth|ashley|amber|maisie|olivia|ruby|isla/i;
+const MALE_VOICE_RE = /\bmale|daniel|alex|fred|aaron|arthur|oliver|rishi|david|mark|george|james|gordon|reed|eddy|ralph|guy|ryan|thomas|tom\b|nathan|evan\b|noah|christopher|eric|roger|steffan|brian|andrew|william|liam|jacob|lee\b|malcolm/i;
+const isFemaleVoice = (v) => FEMALE_VOICE_RE.test(v.name) && !/\bmale\b/i.test(v.name);
+const isMaleVoice = (v) => !isFemaleVoice(v) && MALE_VOICE_RE.test(v.name);
+// おもしろ音声(macOS/iOSの効果音的な声)と、古い合成方式の声は使わない
+const NOVELTY_VOICE_RE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|junior|rocko|eddy|flo\b|reed|sandy|shelley|ralph|fred|kathy|princess|deranged|hysterical|pipe organ/i;
+// 声の品質を点数化(高いほど自然)。Premium/拡張版やクラウドのニューラル音声を優先する
+function voiceQuality(v) {
+  const n = v.name;
+  let q = 0;
+  if (/premium|プレミアム/i.test(n)) q += 50;
+  if (/enhanced|拡張|高品質/i.test(n)) q += 40;
+  if (/natural|neural|online/i.test(n)) q += 45; // Edge/Windowsの自然な声
+  if (/^google/i.test(n)) q += 25;               // Chrome/Androidのクラウド音声
+  if (/compact|簡易/i.test(n)) q -= 20;
+  if (NOVELTY_VOICE_RE.test(n)) q -= 100;
+  return q;
+}
+const normVoiceLang = (v) => v.lang.replace('_', '-').toLowerCase();
+// 選んだアクセント(en-US/en-GB)の声を、自然な順に並べて返す
+function speechVoicePool(lang) {
+  const exact = speechVoices.filter((v) => normVoiceLang(v) === lang.toLowerCase());
+  const pool = exact.length ? exact : speechVoices.filter((v) => normVoiceLang(v).startsWith('en'));
+  const usable = pool.filter((v) => voiceQuality(v) > -50);
+  return (usable.length ? usable : pool).slice().sort((a, b) => voiceQuality(b) - voiceQuality(a));
+}
+// 設定で選んだ声(なければおまかせ=いちばん自然な声)。role: 'main' | 'W' | 'M'
+function pickSpeechVoice(lang, role) {
+  const pool = speechVoicePool(lang);
+  const key = role === 'W' ? 'speakVoiceW' : role === 'M' ? 'speakVoiceM' : 'speakVoice';
+  const chosen = DATA.settings[key] && pool.find((v) => v.voiceURI === DATA.settings[key]);
+  if (chosen) return chosen;
+  if (role === 'W') return pool.find(isFemaleVoice) || null;
+  if (role === 'M') return pool.find(isMaleVoice) || null;
+  return pool[0] || null;
 }
 function speakWord(text) {
   if (!SPEECH_OK || !text) return;
@@ -2860,9 +2900,6 @@ function stopSpeech() {
   if (SPEECH_OK) { try { window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ } }
   document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
 }
-// 声の名前から男女を推定(Web Speech APIには性別の情報がないため)。見つからなければ声の高さで区別する
-const FEMALE_VOICE_RE = /female|samantha|karen|moira|tessa|serena|victoria|allison|ava|susan|zira|fiona|kate|salli|joanna|kendra|kimberly|martha|catherine|nicky|shelley|sandy|flo|libby|sonia|jenny|aria|emma/i;
-const MALE_VOICE_RE = /\bmale|daniel|alex|fred|aaron|arthur|oliver|rishi|david|mark|george|james|gordon|reed|eddy|ralph|guy|ryan|thomas|tom\b/i;
 function makeUtterance(text, opts) {
   const o = opts || {};
   const lang = DATA.settings.speakAccent || 'en-US';
@@ -2870,15 +2907,15 @@ function makeUtterance(text, opts) {
   u.lang = lang;
   u.rate = o.rate || 0.9;
   let voice = pickSpeechVoice(lang);
-  if (o.sp) {
-    const norm = (v) => v.lang.replace('_', '-').toLowerCase();
-    const exact = speechVoices.filter((v) => norm(v) === lang.toLowerCase());
-    const pool = exact.length ? exact : speechVoices.filter((v) => norm(v).startsWith('en'));
-    const isFemale = (v) => FEMALE_VOICE_RE.test(v.name);
-    const isMale = (v) => !isFemale(v) && MALE_VOICE_RE.test(v.name);
-    const match = pool.find(o.sp === 'W' ? isFemale : isMale);
+  if (o.sp === 'W' || o.sp === 'M') {
+    const match = pickSpeechVoice(lang, o.sp);
     if (match) voice = match;
-    else u.pitch = o.sp === 'W' ? 1.25 : 0.8; // 合う声がなければ高さで男女を表す
+    else {
+      // 男女の声が見つからないときは、相手役と違う声を使う(声の高さをいじると機械っぽくなるので変えない)
+      const other = pickSpeechVoice(lang, o.sp === 'W' ? 'M' : 'W');
+      const alt = speechVoicePool(lang).find((v) => v !== other);
+      if (alt) voice = alt;
+    }
   }
   if (voice) u.voice = voice;
   return u;
@@ -4033,6 +4070,29 @@ function applyFontScale(scaleKey) {
   document.documentElement.style.fontSize = def.rootPx + 'px';
 }
 
+// 設定画面の「声の選択」。いまのアクセントで使える声を、自然な順に並べる
+function voiceSelectHtml() {
+  const lang = DATA.settings.speakAccent || 'en-US';
+  const pool = speechVoicePool(lang);
+  if (!pool.length) return '<p class="muted">声の一覧を読み込み中…（表示されないときは画面を開き直してね）</p>';
+  const label = (v) => `${voiceQuality(v) >= 25 ? '★ ' : ''}${v.name}`;
+  const row = (key, title, filter) => {
+    const list = filter ? pool.filter(filter) : pool;
+    const rest = filter ? pool.filter((v) => !filter(v)) : [];
+    const cur = DATA.settings[key] || '';
+    const opts = (arr) => arr.map((v) => `<option value="${escapeHtml(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${escapeHtml(label(v))}</option>`).join('');
+    return `<label class="voice-row"><span>${title}</span>
+      <select data-voice-key="${key}">
+        <option value=""${cur ? '' : ' selected'}>おまかせ（いちばん自然な声）</option>
+        ${opts(list)}${rest.length ? `<optgroup label="その他の声">${opts(rest)}</optgroup>` : ''}
+      </select></label>`;
+  };
+  return `<p class="muted">使う声（★＝高音質）</p>
+    ${row('speakVoice', '単語・ナレーション', null)}
+    ${row('speakVoiceW', 'シャドーイングの女性', isFemaleVoice)}
+    ${row('speakVoiceM', 'シャドーイングの男性', isMaleVoice)}`;
+}
+
 function renderSettings(app) {
   const current = DATA.settings.fontScale;
   const buttonsHtml = CONFIG.fontScales.map((s) =>
@@ -4086,7 +4146,17 @@ function renderSettings(app) {
         <button class="${DATA.settings.speakAccent === 'en-GB' ? '' : 'active'}" data-action="setSpeakAccent" data-lang="en-US">🇺🇸 アメリカ</button>
         <button class="${DATA.settings.speakAccent === 'en-GB' ? 'active' : ''}" data-action="setSpeakAccent" data-lang="en-GB">🇬🇧 イギリス</button>
       </div>
+      ${voiceSelectHtml()}
       <button class="btn secondary" data-action="speakWord" data-word="negotiate">🔊 試しに聞く（negotiate）</button>
+      <details class="voice-help">
+        <summary>💡 もっと自然な声にするには（iPhone）</summary>
+        <ol>
+          <li>iPhoneの「設定」→「アクセシビリティ」→「読み上げコンテンツ」→「声」→「英語」を開く</li>
+          <li>「Ava」「Zoe」「Evan」「Nathan」などを選び、<b>（拡張）</b>または<b>（プレミアム）</b>の声をダウンロード（Wi-Fi推奨）</li>
+          <li>このアプリを開き直すと、★のついた声が選べるようになります（おまかせなら自動でいちばん自然な声を使います）</li>
+        </ol>
+        <p class="muted">Siriの声はアプリからは使えません。</p>
+      </details>
       <p class="muted" style="margin:8px 0 0;">音が出ないときは、iPhoneの横のスイッチ（消音モード）と音量を確認してね。</p>`
       : '<p class="muted">この端末・ブラウザは読み上げに対応していません。</p>'}
     </div>
@@ -5183,6 +5253,16 @@ if (typeof window !== 'undefined') {
       if (!el) return;
       const handler = ACTIONS[el.dataset.action];
       if (handler) handler(el.dataset, e);
+    });
+    // 設定画面の声の選択(プルダウン)
+    document.getElementById('app').addEventListener('change', (e) => {
+      const key = e.target.dataset && e.target.dataset.voiceKey;
+      if (!key) return;
+      DATA.settings[key] = e.target.value;
+      save(DATA);
+      const sample = key === 'speakVoiceW' ? { text: "Hi, Tom. Do you have a minute?", sp: 'W' }
+        : key === 'speakVoiceM' ? { text: "Sure. Is there a problem?", sp: 'M' } : null;
+      if (sample) speakSequence([sample]); else speakWord('negotiate');
     });
     if (!location.hash) location.hash = DATA.progress.game.onboarded ? '#/home' : '#/welcome';
     render();

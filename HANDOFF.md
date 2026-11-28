@@ -84,7 +84,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
     game: { xp, initialized, petName, bestCombo, missions:{ date, items:[{id,progress,goal,done}], bonusClaimed }, care:{ date, feed, play, pet },
             onboarded, checkpoint, journeyInitialized, tests:[{date,correct,total}] },
   }
-  settings: { fontScale, soundOn, vocabLevel, speakAuto, speakAccent }   // speakAccent: 'en-US' | 'en-GB'
+  settings: { fontScale, soundOn, vocabLevel, speakAuto, speakAccent, speakVoice, speakVoiceW, speakVoiceM }   // speakAccent: 'en-US' | 'en-GB'。speakVoice*: 声のvoiceURI（''=おまかせ）
   meta: { schemaVersion:1 }
   ```
 - `mergeWithDefaults()`が旧データに新フィールドを補完する形でマージするので、CONFIG/DEFAULT_DATAにフィールド追加してもユーザーの既存データは壊れない設計。
@@ -139,7 +139,8 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - Web Speech API（`speechSynthesis`。端末内蔵の英語音声）で読み上げる。音声ファイルなし・オフラインでも動く。コードはセクション11の前、「単語の読み上げ」（`speakWord`／`autoSpeakOnce`／`speakBtnHtml`）。
 - 🔊ボタン：フラッシュカード・語彙クイズ（ごはん・苦手復習も含む）・なでなで。ちからだめしにはつけていない。
 - 自動読み上げ：新しい単語が出たときに1回だけ読む（session内の`_spokenIndex`で管理。めくる・回答で再描画しても再生しない）。設定`speakAuto`でオフにできる。
-- 声：設定`speakAccent`（米/英）。その言語の端末内蔵の声（`localService`）を優先。速さ0.9。
+- 声：設定`speakAccent`（米/英）。`voiceQuality()`で声を点数化し、Premium／Enhanced（拡張）／Natural・Neural／Googleの声を優先。おもしろ音声や古い合成方式の声（Fred・Eddyなど）は除外する（`speechVoicePool()`）。設定画面のプルダウンで「単語・ナレーション」「シャドーイングの女性」「シャドーイングの男性」の声を個別に選べる（`speakVoice`/`speakVoiceW`/`speakVoiceM`、''＝おまかせ）。iPhoneで拡張版の声をダウンロードする手順も設定画面に表示。速さ0.9。
+- 声の一覧は遅れて届くことがあるので、`voiceschanged`で設定画面を描き直す。
 - 注意：iPhoneは消音モード（横のスイッチ）だと鳴らないことがある。画面移動直後の自動読み上げはブラウザに止められる場合があるが、🔊ボタンは常に使える。
 
 ### 出題の仕組み
@@ -214,7 +215,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
   - 追加するときは同じ形でオブジェクトを足すだけ（一覧・ホームの本数・週次メニューは自動で追従）。
 - **精読の流れ**：①辞書なしで解く（選択肢は毎回並びを入れ替え）→②1文ずつタップで和訳＋骨組み、根拠の文は黄色のマーカー→③単語リスト（🔊つき）→完了。
 - **シャドーイングの流れ**：①スクリプトなしで聞いて解く→②スクリプト＋和訳で確認（精聴。1行ずつ🔊）→③1行ずつシャドーイング（速さ0.8/1.0/1.2倍、🎙お手本と一緒に録音→自分の声・聞き比べ）→④「スクリプトを隠す」で仕上げ→完了。
-- **音声**：`speakSequence()`で1行ずつ連続再生。Web Speech APIには性別の情報がないので、声の名前（Samantha＝女性、Alex/Daniel＝男性など）で男女を推定し、合う声がなければ声の高さ（pitch）で区別する。
+- **音声**：`speakSequence()`で1行ずつ連続再生。Web Speech APIには性別の情報がないので、声の名前（Samantha＝女性、Alex/Daniel＝男性など）で男女を推定する（`isFemaleVoice`/`isMaleVoice`）。合う声がなければ相手役と別の声を使う。声の高さ（pitch）は機械っぽくなるので変えない。
 - **録音**：MediaRecorder。録音はその画面の中のメモリだけ（`URL.createObjectURL`）で、保存も送信もしない。録り終わったらマイクを止める。お手本の声が入らないようイヤホンを推奨。
 - **ゲーム連動**：設問の正解でXP（`onAnswer`の`kind`='reading'/'listening'）、1本完了で`CONFIG.game.deepStudyXp`(20)。ミッション「精読を1本やる」「シャドーイングを1本やる」（`group:'deep'`＝1日にどちらか1つまで）。カレンダーの記録にも本数を表示。
 - **週次メニュー**：精読・音声知覚のブロックは「次にやるセット」（未着手を順番に→全部済んだら回数が少なく古いもの。`pickNextSet`）へのリンクになる。
