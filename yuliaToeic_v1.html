@@ -2539,7 +2539,7 @@ function voiceQuality(v) {
   if (tier === 'premium') q += 50;
   if (tier === 'enhanced') q += 40;
   if (tier === 'natural') q += 45;
-  if (tier === 'compact') q -= 20;
+  if (tier === 'compact') q -= /super-compact/i.test(v.voiceURI || '') ? 30 : 20; // super-compactはさらに簡易
   if (/^google/i.test(n)) q += 25; // Chrome/Androidのクラウド音声
   if (NOVELTY_VOICE_RE.test(n)) q -= 100;
   return q;
@@ -2552,9 +2552,20 @@ function speechVoicePool(lang) {
   const usable = pool.filter((v) => voiceQuality(v) > -50);
   return (usable.length ? usable : pool).slice().sort((a, b) => voiceQuality(b) - voiceQuality(a));
 }
+// 英語の声すべて(アクセント問わず)。選んだアクセントの声を先に、その中は自然な順
+// TOEICに出るなまり(米・英・カナダ・豪/NZ)を優先し、そのほかは後ろへ
+const TOEIC_ACCENT_ORDER = ['en-us', 'en-gb', 'en-au', 'en-ca', 'en-nz'];
+function englishVoicePool(lang) {
+  const main = speechVoicePool(lang);
+  const rank = (v) => { const i = TOEIC_ACCENT_ORDER.indexOf(normVoiceLang(v)); return i < 0 ? 99 : i; };
+  const others = speechVoicePool('en').filter((v) => !main.includes(v))
+    .sort((a, b) => (voiceQuality(b) - voiceQuality(a)) || (rank(a) - rank(b)));
+  return main.concat(others);
+}
 // 設定で選んだ声(なければおまかせ=いちばん自然な声)。role: 'main' | 'W' | 'M'
+// 男女の役は、選んだアクセントに合う声がなければ他の英語(豪・アイルランドなど。TOEICにも出る)から探す
 function pickSpeechVoice(lang, role) {
-  const pool = speechVoicePool(lang);
+  const pool = role === 'W' || role === 'M' ? englishVoicePool(lang) : speechVoicePool(lang);
   const key = role === 'W' ? 'speakVoiceW' : role === 'M' ? 'speakVoiceM' : 'speakVoice';
   const chosen = DATA.settings[key] && pool.find((v) => v.voiceURI === DATA.settings[key]);
   if (chosen) return chosen;
@@ -4090,11 +4101,14 @@ function voiceSelectHtml() {
   const label = (v) => {
     const tier = voiceTier(v);
     const tag = tier && !/[（(]/.test(v.name) ? `（${VOICE_TIER_LABEL[tier]}）` : '';
-    return `${voiceQuality(v) >= 25 ? '★ ' : ''}${v.name}${tag}`;
+    const acc = normVoiceLang(v).startsWith(lang.toLowerCase()) ? '' : ` [${ACCENT[normVoiceLang(v)] || v.lang}]`;
+    return `${voiceQuality(v) >= 25 ? '★ ' : ''}${v.name}${tag}${acc}`;
   };
+  const ACCENT = { 'en-us': '米', 'en-gb': '英', 'en-au': '豪', 'en-ie': 'アイルランド', 'en-in': 'インド', 'en-za': '南ア', 'en-ca': 'カナダ', 'en-nz': 'NZ' };
   const row = (key, title, filter) => {
-    const list = filter ? pool.filter(filter) : pool;
-    const rest = filter ? pool.filter((v) => !filter(v)) : [];
+    const base = filter ? englishVoicePool(lang) : pool; // 男女の役は他のアクセントの声も選べる
+    const list = filter ? base.filter(filter) : base;
+    const rest = filter ? base.filter((v) => !filter(v)) : [];
     const cur = DATA.settings[key] || '';
     const opts = (arr) => arr.map((v) => `<option value="${escapeHtml(v.voiceURI)}"${v.voiceURI === cur ? ' selected' : ''}>${escapeHtml(label(v))}</option>`).join('');
     return `<label class="voice-row"><span>${title}</span>
