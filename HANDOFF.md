@@ -78,7 +78,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
     game: { xp, initialized, petName, bestCombo, missions:{ date, items:[{id,progress,goal,done}], bonusClaimed }, care:{ date, feed, play, pet },
             onboarded, checkpoint, journeyInitialized, tests:[{date,correct,total}] },
   }
-  settings: { fontScale, soundOn }
+  settings: { fontScale, soundOn, vocabLevel, speakAuto, speakAccent }   // speakAccent: 'en-US' | 'en-GB'
   meta: { schemaVersion:1 }
   ```
 - `mergeWithDefaults()`が旧データに新フィールドを補完する形でマージするので、CONFIG/DEFAULT_DATAにフィールド追加してもユーザーの既存データは壊れない設計。
@@ -127,6 +127,14 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - 選んでいるレベルは`DATA.settings.vocabLevel`（既定`'all'`）。`currentVocabPool()`が選択中レベルの単語だけを返し、カード・10問クイズ・苦手復習・ごはん（1分クイズ）・なでなで・はじめての3問がこれを使う。4択の誤答も同じレベルから選ぶ。**ちからだめしだけは実力チェックなので全レベルから**出題。
 - 語彙画面の上に切り替えボタン（`setVocabLevel`）、統計画面にレベル別の進み具合を表示。学習記録（seenCounts等）は単語の英語つづりがキーなので、レベルを追加しても既存の記録はそのまま引き継がれる。
 - データの作り直し：`Contents/toeic_vocab_leveled.csv`（word, level, basis, source, jp）が原本。CSVを直したらHTML内の`BUILTIN_VOCAB`へ再埋め込みが必要。
+
+### 発音の読み上げ（2026-11-28追加）
+
+- Web Speech API（`speechSynthesis`。端末内蔵の英語音声）で読み上げる。音声ファイルなし・オフラインでも動く。コードはセクション11の前、「単語の読み上げ」（`speakWord`／`autoSpeakOnce`／`speakBtnHtml`）。
+- 🔊ボタン：フラッシュカード・語彙クイズ（ごはん・苦手復習も含む）・なでなで。ちからだめしにはつけていない。
+- 自動読み上げ：新しい単語が出たときに1回だけ読む（session内の`_spokenIndex`で管理。めくる・回答で再描画しても再生しない）。設定`speakAuto`でオフにできる。
+- 声：設定`speakAccent`（米/英）。その言語の端末内蔵の声（`localService`）を優先。速さ0.9。
+- 注意：iPhoneは消音モード（横のスイッチ）だと鳴らないことがある。画面移動直後の自動読み上げはブラウザに止められる場合があるが、🔊ボタンは常に使える。
 
 ### 出題の仕組み
 

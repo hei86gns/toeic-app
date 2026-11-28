@@ -64,7 +64,11 @@ input[type=range]{ width:100%; height:32px; accent-color:var(--primary); }
 .choice-btn.incorrect{ background:rgba(229,72,77,.15); border-color:var(--danger); }
 .progress{ height:6px; background:rgba(128,128,128,.2); border-radius:3px; overflow:hidden; margin-bottom:16px; }
 .progress-fill{ height:100%; background:var(--primary); }
-.flashcard{ min-height:180px; display:flex; align-items:center; justify-content:center; text-align:center;
+.speak-btn{ position:absolute; top:8px; right:8px; width:40px; height:40px; border:none; border-radius:50%;
+  background:rgba(59,91,253,.1); font-size:1.25rem; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+.speak-btn:active{ transform:scale(.9); }
+.speak-btn.inline{ position:static; display:inline-flex; vertical-align:middle; margin-left:6px; width:36px; height:36px; font-size:1.0625rem; }
+.flashcard{ position:relative; min-height:180px; display:flex; align-items:center; justify-content:center; text-align:center;
   font-size:1.5rem; font-weight:600; padding:24px; cursor:pointer; }
 .day-title{ font-weight:700; margin:20px 0 8px; font-size:0.9375rem; color:var(--muted); }
 .day-title:first-of-type{ margin-top:0; }
@@ -977,7 +981,7 @@ const DEFAULT_DATA = {
             journeyInitialized: false,
             tests: [] },                 // ちからだめしの記録 [{date, correct, total}]
   },
-  settings: { fontScale: 'medium', soundOn: true, vocabLevel: 'all' },
+  settings: { fontScale: 'medium', soundOn: true, vocabLevel: 'all', speakAuto: true, speakAccent: 'en-US' },
   // updatedAt=中身が最後に変わった時刻(ms)。syncedAt/syncedUser=クラウドと一致していると分かっている版とそのアカウント
   meta: { schemaVersion: 1, updatedAt: 0, syncedAt: 0, syncedUser: null },
 };
@@ -1994,6 +1998,46 @@ function ratePetCard(known) {
     save(DATA);
     render();
   }
+}
+
+// --- 単語の読み上げ(Web Speech API。端末に入っている英語の声を使うので音声ファイル不要・オフラインでも動く) ---
+const SPEECH_OK = typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+let speechVoices = [];
+function loadSpeechVoices() { if (SPEECH_OK) speechVoices = window.speechSynthesis.getVoices(); }
+if (SPEECH_OK) {
+  loadSpeechVoices();
+  window.speechSynthesis.addEventListener('voiceschanged', loadSpeechVoices);
+}
+// 選んだアクセント(en-US/en-GB)の声を選ぶ。端末内蔵(localService)の声を優先
+function pickSpeechVoice(lang) {
+  const norm = (v) => v.lang.replace('_', '-').toLowerCase();
+  const exact = speechVoices.filter((v) => norm(v) === lang.toLowerCase());
+  const pool = exact.length ? exact : speechVoices.filter((v) => norm(v).startsWith('en'));
+  return pool.find((v) => v.localService) || pool[0] || null;
+}
+function speakWord(text) {
+  if (!SPEECH_OK || !text) return;
+  try {
+    const synth = window.speechSynthesis;
+    synth.cancel(); // 前の読み上げが残っていたら止める
+    const lang = DATA.settings.speakAccent || 'en-US';
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    const voice = pickSpeechVoice(lang);
+    if (voice) u.voice = voice;
+    u.rate = 0.9;
+    synth.speak(u);
+  } catch (e) { /* 読み上げできなくてもアプリは動かす */ }
+}
+// 画面に新しい単語が出たときに1回だけ自動で読む(sessionごとに「どの番号を読んだか」を覚える)
+function autoSpeakOnce(session, index, text) {
+  if (!session || session._spokenIndex === index) return;
+  session._spokenIndex = index;
+  if (DATA.settings.speakAuto) speakWord(text);
+}
+function speakBtnHtml(text, inline) {
+  if (!SPEECH_OK) return '';
+  return `<button class="speak-btn${inline ? ' inline' : ''}" data-action="speakWord" data-word="${escapeHtml(text)}" aria-label="発音を聞く">🔊</button>`;
 }
 
 // --- 効果音(Web Audio APIで合成。音声ファイル不要)と振動 ---
@@ -3058,6 +3102,23 @@ function renderSettings(app) {
         <button class="${DATA.settings.soundOn ? '' : 'active'}" data-action="setSound" data-on="0">オフ</button>
       </div>
     </div>
+    <div class="card">
+      <h2>🔊 単語の発音</h2>
+      ${SPEECH_OK ? `
+      <p class="muted">単語カード・クイズ・なでなでで、新しい単語が出たときに自動で読み上げます（🔊ボタンでいつでも聞けます）。</p>
+      <div class="segmented">
+        <button class="${DATA.settings.speakAuto ? 'active' : ''}" data-action="setSpeakAuto" data-on="1">自動で読む</button>
+        <button class="${DATA.settings.speakAuto ? '' : 'active'}" data-action="setSpeakAuto" data-on="0">ボタンだけ</button>
+      </div>
+      <p class="muted">声の種類（TOEICは両方出ます）</p>
+      <div class="segmented">
+        <button class="${DATA.settings.speakAccent === 'en-GB' ? '' : 'active'}" data-action="setSpeakAccent" data-lang="en-US">🇺🇸 アメリカ</button>
+        <button class="${DATA.settings.speakAccent === 'en-GB' ? 'active' : ''}" data-action="setSpeakAccent" data-lang="en-GB">🇬🇧 イギリス</button>
+      </div>
+      <button class="btn secondary" data-action="speakWord" data-word="negotiate">🔊 試しに聞く（negotiate）</button>
+      <p class="muted" style="margin:8px 0 0;">音が出ないときは、iPhoneの横のスイッチ（消音モード）と音量を確認してね。</p>`
+      : '<p class="muted">この端末・ブラウザは読み上げに対応していません。</p>'}
+    </div>
     <div class="actionbar"><a class="btn secondary" href="#/home">ホームに戻る</a></div>
   `;
 }
@@ -3458,7 +3519,7 @@ function renderVocabFlashcards(app) {
   app.innerHTML = `
     ${pageHeroHtml('vocab', `🃏 カード（${s.index + 1}/${s.deck.length}）`, 'タップでめくってね')}
     <div class="progress"><div class="progress-fill" style="width:${Math.round(((s.index + 1) / s.deck.length) * 100)}%"></div></div>
-    <div class="card flashcard${s.flipped ? ' back' : ''}${justFlipped ? ' flip-in' : ''}" data-action="flipCard">${s.flipped ? word.m : word.w}</div>
+    <div class="card flashcard${s.flipped ? ' back' : ''}${justFlipped ? ' flip-in' : ''}" data-action="flipCard">${speakBtnHtml(word.w)}${s.flipped ? word.m : word.w}</div>
     <p class="muted center">タップで${s.flipped ? '英単語' : '意味'}を表示</p>
     <div class="row-flex">
       <button class="btn secondary" data-action="prevCard" ${s.index === 0 ? 'disabled' : ''}>前へ</button>
@@ -3466,6 +3527,7 @@ function renderVocabFlashcards(app) {
     </div>
     <div class="actionbar"><a class="btn secondary" href="#/vocab">語彙メニューに戻る</a></div>
   `;
+  autoSpeakOnce(s, s.index, word.w);
 }
 
 function renderVocabQuiz(app) {
@@ -3498,13 +3560,14 @@ function renderVocabQuiz(app) {
     <div class="progress"><div class="progress-fill" style="width:${progressPct}%"></div></div>
     ${quizHudHtml(session)}
     ${careStageHtml('feed', session)}
-    <div class="card center" style="font-size:1.5rem;">${q.word.w}</div>
+    <div class="card center" style="font-size:1.5rem;">${q.word.w}${speakBtnHtml(q.word.w, true)}</div>
     ${session.tutorial && !session.answered ? '<p class="center" style="font-weight:700; margin:0 0 8px;">💡 この単語の正しい意味をタップしてね</p>' : ''}
     ${choicesHtml}
     ${answerFeedbackHtml(session)}
     ${session.answered ? `<div class="actionbar"><button class="btn" data-action="nextVocabQuestion">次へ</button></div>` : ''}
     <p class="center" style="margin-top:36px;"><button class="quit-link" data-action="quitVocabQuiz">✕ 途中でやめる</button></p>
   `;
+  autoSpeakOnce(session, session.index, q.word.w);
 }
 
 // ===== 旅のちず =====
@@ -3698,6 +3761,7 @@ function renderPetSession(app) {
       ${session.revealed ? `<span class="pet-hand">🤚</span>${heartsHtml(3)}${catSayHtml(stageLine('pet', session.index), { side: true })}` : ''}
     </div>
     <div class="card flashcard" data-action="revealPetCard" style="flex-direction:column; min-height:110px;">
+      ${speakBtnHtml(word.w)}
       <div>${word.w}</div>
       ${session.revealed ? `<div class="muted" style="font-size:1.125rem; margin-top:8px;">${word.m}</div>` : ''}
     </div>
@@ -3710,6 +3774,7 @@ function renderPetSession(app) {
       : `<button class="btn" data-action="revealPetCard">🤚 なでなでして意味を見る</button>`}
     <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitPet">✕ 途中でやめる</button></p>
   `;
+  autoSpeakOnce(session, session.index, word.w);
 }
 
 function renderPetResult(app) {
@@ -3956,6 +4021,10 @@ const ACTIONS = {
   toggleHomeMenu: () => { APP_STATE.homeMenuOpen = !APP_STATE.homeMenuOpen; },
   dismissGameOverlay: () => { APP_STATE.gameOverlays.shift(); render(); },
   setSound: (d) => { DATA.settings.soundOn = d.on === '1'; save(DATA); render(); },
+  // 🔊ボタン。カードの中にあるので、カードをめくる/なでる動作が同時に起きないよう止める
+  speakWord: (d, e) => { if (e) e.stopPropagation(); speakWord(d.word); },
+  setSpeakAuto: (d) => { DATA.settings.speakAuto = d.on === '1'; save(DATA); render(); },
+  setSpeakAccent: (d) => { DATA.settings.speakAccent = d.lang; save(DATA); render(); speakWord('negotiate'); },
   flipCard: () => { APP_STATE.flashSession.flipped = !APP_STATE.flashSession.flipped; APP_STATE.flashJustFlipped = true; render(); },
   nextCard: () => { advanceFlashcard(1); },
   prevCard: () => { advanceFlashcard(-1); },
