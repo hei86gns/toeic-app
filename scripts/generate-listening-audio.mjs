@@ -7,8 +7,9 @@
 //   node scripts/generate-listening-audio.mjs --dry-run       # 作る行と文字数だけ表示(料金はかからない)
 //   node scripts/generate-listening-audio.mjs                 # 音声を作る
 //
-// 声を指定したいとき(省略すると、アメリカ英語の女性/男性の声を自動で選ぶ):
-//   export ELEVENLABS_VOICE_W=<女性の声のID>  ELEVENLABS_VOICE_M=<男性の声のID>
+// 声: 標準は 女性=Matilda(米・ビジネス向け) / 男性=Daniel(英・アナウンサー風)。TOEICのように米英のなまりを混ぜる。
+//   変えたいとき: export ELEVENLABS_VOICE_W=<女性の声のID>  ELEVENLABS_VOICE_M=<男性の声のID>
+//   声を変えると全行が作り直しになる(文字数=料金がかかる)ので注意
 //
 // 一度作った行は manifest.json に記録し、文・声・モデルが同じなら作り直さない(文字数=料金の節約)。
 
@@ -23,7 +24,9 @@ const OUT_DIR = path.join(ROOT, 'audio', 'listening');
 const MANIFEST = path.join(OUT_DIR, 'manifest.json');
 const API = 'https://api.elevenlabs.io/v1';
 const MODEL = process.env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
-const FORMAT = 'mp3_44100_64'; // 声だけなので64kbpsで十分(ファイルが小さい)
+const FORMAT = 'mp3_44100_64';
+const DEFAULT_VOICE_W = { id: 'XrExE9yKIg1WjnnlVkGX', name: 'Matilda (米)' };
+const DEFAULT_VOICE_M = { id: 'onwK4e9ZLuTAKqWW03F9', name: 'Daniel (英)' }; // 声だけなので64kbpsで十分(ファイルが小さい)
 
 const args = new Set(process.argv.slice(2));
 const KEY = process.env.ELEVENLABS_API_KEY;
@@ -83,8 +86,9 @@ async function main() {
   }
 
   const voices = await listVoices();
-  const voiceW = process.env.ELEVENLABS_VOICE_W ? { id: process.env.ELEVENLABS_VOICE_W, name: '(指定)' } : pickVoice(voices, 'female');
-  const voiceM = process.env.ELEVENLABS_VOICE_M ? { id: process.env.ELEVENLABS_VOICE_M, name: '(指定)' } : pickVoice(voices, 'male');
+  const has = (v) => voices.some((x) => x.id === v.id);
+  const voiceW = process.env.ELEVENLABS_VOICE_W ? { id: process.env.ELEVENLABS_VOICE_W, name: '(指定)' } : has(DEFAULT_VOICE_W) ? DEFAULT_VOICE_W : pickVoice(voices, 'female');
+  const voiceM = process.env.ELEVENLABS_VOICE_M ? { id: process.env.ELEVENLABS_VOICE_M, name: '(指定)' } : has(DEFAULT_VOICE_M) ? DEFAULT_VOICE_M : pickVoice(voices, 'male');
   if (!voiceW || !voiceM) die('女性・男性の声が見つかりません。--list-voices で一覧を見て、ELEVENLABS_VOICE_W / _M を指定してください。');
   const voiceFor = (sp) => (sp === 'W' ? voiceW : voiceM);
 

@@ -222,7 +222,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - **週次メニュー**：精読・音声知覚のブロックは「次にやるセット」（未着手を順番に→全部済んだら回数が少なく古いもの。`pickNextSet`）へのリンクになる。
 - 画面を移ると読み上げ・録音を止める（`hashchange`で`stopSpeech`/`stopShadowRecording`）。
 - **シャドーイングのAI音声（2026-11-28追加）**：`audio/listening/<setId>-<行番号>.mp3`と`manifest.json`があれば、`speakSequence()`は端末の読み上げの代わりにMP3を流す（itemの`audio`キー→`listenAudioFor()`）。manifestに記録した文と台本の`en`が違う行や、再生に失敗した行は、自動で端末の読み上げに戻る。速さは`playbackRate`で変える。iPhoneはタップ直後以外の再生を止めるので、最初のタップで同じaudio要素を一度鳴らしておく（`unlockListenAudio`）。ElevenLabs無料プランの条件として、AI音声がある画面に「音声：ElevenLabs」と表示する。
-  - MP3の作り方：`export ELEVENLABS_API_KEY=…` → `node scripts/generate-listening-audio.mjs`（`--list-voices`で声の一覧、`--dry-run`で文字数の確認だけ。声は`ELEVENLABS_VOICE_W`/`_M`で指定、省略時は米国英語の女性/男性を自動で選ぶ）。文・声・モデルが同じ行は作り直さないので、LISTENING_SETSを追加・修正したら同じコマンドを再実行すれば差分だけ作られる。APIキーはコミットしない（`.env`はgitignore済み）。
+  - MP3の作り方：`export ELEVENLABS_API_KEY=…` → `node scripts/generate-listening-audio.mjs`（キーは`.env`に置いて`node --env-file=.env scripts/generate-listening-audio.mjs`でも可。`--list-voices`で声の一覧、`--dry-run`で文字数の確認だけ。声は標準で女性=Matilda（米）・男性=Daniel（英）。`ELEVENLABS_VOICE_W`/`_M`で変更可。声を変えると全行作り直し）。文・声・モデルが同じ行は作り直さないので、LISTENING_SETSを追加・修正したら同じコマンドを再実行すれば差分だけ作られる。APIキーはコミットしない（`.env`はgitignore済み）。
 
 ## 7Bの精密診断
 

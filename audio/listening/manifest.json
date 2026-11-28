@@ -1,0 +1,363 @@
+{
+ "lines": {
+  "l01-0": {
+   "file": "l01-0.mp3",
+   "hash": "3f910dcdb6fd",
+   "text": "Hi, Tom. Do you have a minute? It's about tomorrow's budget meeting.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l01-1": {
+   "file": "l01-1.mp3",
+   "hash": "bc0334588682",
+   "text": "Sure. Is there a problem?",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l01-2": {
+   "file": "l01-2.mp3",
+   "hash": "ff7f5147200b",
+   "text": "The finance director's flight was delayed, so she won't be back until Thursday.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l01-3": {
+   "file": "l01-3.mp3",
+   "hash": "d089d6618c45",
+   "text": "I see. Then let's move the meeting to Thursday afternoon.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l01-4": {
+   "file": "l01-4.mp3",
+   "hash": "15fc3084e7bc",
+   "text": "Good idea. I'll book the conference room and send everyone an updated invitation.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l02-0": {
+   "file": "l02-0.mp3",
+   "hash": "7ec6a21154de",
+   "text": "Good afternoon, Bella Vista Restaurant. How can I help you?",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l02-1": {
+   "file": "l02-1.mp3",
+   "hash": "4d2d2466488c",
+   "text": "Hello. I'd like to reserve a table for twelve people this Friday evening. It's for a colleague's retirement party.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l02-2": {
+   "file": "l02-2.mp3",
+   "hash": "95106957487d",
+   "text": "Let me check. We're fully booked at seven, but we have a private room available at six thirty.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l02-3": {
+   "file": "l02-3.mp3",
+   "hash": "354c62dd2ef5",
+   "text": "Six thirty works. Can we bring our own cake?",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l02-4": {
+   "file": "l02-4.mp3",
+   "hash": "ede86271118d",
+   "text": "Of course. There's no extra charge for that. May I have your name and phone number?",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l03-0": {
+   "file": "l03-0.mp3",
+   "hash": "37d4dc5350ca",
+   "text": "Excuse me, Ms. Chen. The copier on the third floor keeps jamming, and I need to print fifty handouts for this afternoon's workshop.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l03-1": {
+   "file": "l03-1.mp3",
+   "hash": "37286e58e2bc",
+   "text": "Oh no, not again. The repair technician isn't coming until tomorrow morning.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l03-2": {
+   "file": "l03-2.mp3",
+   "hash": "789794c6cd9e",
+   "text": "Is there another machine I could use?",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l03-3": {
+   "file": "l03-3.mp3",
+   "hash": "67b9c0cd640e",
+   "text": "The one in the sales department works fine. Just tell them I sent you.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l03-4": {
+   "file": "l03-4.mp3",
+   "hash": "210d650e0f4a",
+   "text": "Thanks. I'll head down there right now.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l04-0": {
+   "file": "l04-0.mp3",
+   "hash": "3f72abcf2a50",
+   "text": "Welcome to the Parkside Hotel. Are you checking in?",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l04-1": {
+   "file": "l04-1.mp3",
+   "hash": "99f711b65642",
+   "text": "Yes. I have a reservation under the name David Brown, for three nights.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l04-2": {
+   "file": "l04-2.mp3",
+   "hash": "dc0db2301ce2",
+   "text": "Thank you, Mr. Brown. Your room is on the eighth floor. Breakfast is served in the lobby restaurant from six to ten.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l04-3": {
+   "file": "l04-3.mp3",
+   "hash": "f88d622b59a9",
+   "text": "Great. Is there somewhere I can print some documents? I have a presentation tomorrow.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l04-4": {
+   "file": "l04-4.mp3",
+   "hash": "261e1570e8b8",
+   "text": "Yes, our business center on the second floor is open twenty-four hours.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l05-0": {
+   "file": "l05-0.mp3",
+   "hash": "28c032c7808b",
+   "text": "Sophie, I just heard from the factory. The new water bottles won't be ready by the end of the month.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l05-1": {
+   "file": "l05-1.mp3",
+   "hash": "55e315251f1f",
+   "text": "That's a problem. Our advertising campaign is supposed to start on the first.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l05-2": {
+   "file": "l05-2.mp3",
+   "hash": "d3eb609b122a",
+   "text": "Apparently, one of their suppliers ran out of the material for the lids.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l05-3": {
+   "file": "l05-3.mp3",
+   "hash": "82d2436977b0",
+   "text": "Then we'd better postpone the campaign by two weeks. I'll call the ad agency this afternoon.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l05-4": {
+   "file": "l05-4.mp3",
+   "hash": "27c4844e3e85",
+   "text": "Good. I'll let the sales team know about the new launch date.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l06-0": {
+   "file": "l06-0.mp3",
+   "hash": "664973c80ad5",
+   "text": "Hello, this is Karen Wu from Apex Engineering. I'm calling about your application for the designer position.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l06-1": {
+   "file": "l06-1.mp3",
+   "hash": "237335052a2f",
+   "text": "Oh, thank you for calling. I'm very interested in the job.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l06-2": {
+   "file": "l06-2.mp3",
+   "hash": "2cc96aee110a",
+   "text": "We'd like to invite you for an interview. Would next Tuesday at ten work for you?",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l06-3": {
+   "file": "l06-3.mp3",
+   "hash": "1fd4dfdc4b9c",
+   "text": "Unfortunately, I have a dental appointment that morning. Could we do it in the afternoon instead?",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l06-4": {
+   "file": "l06-4.mp3",
+   "hash": "c7c7c670ca27",
+   "text": "Sure, how about two o'clock? Please bring a few samples of your work.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l07-0": {
+   "file": "l07-0.mp3",
+   "hash": "a0045dc73d09",
+   "text": "Attention, passengers on Sky Air flight 208 to Vancouver.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l07-1": {
+   "file": "l07-1.mp3",
+   "hash": "734174c853d6",
+   "text": "The departure gate has been changed from Gate 12 to Gate 25.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l07-2": {
+   "file": "l07-2.mp3",
+   "hash": "bc61d9534789",
+   "text": "Due to bad weather, the flight will now depart at four fifteen, about forty minutes later than scheduled.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l07-3": {
+   "file": "l07-3.mp3",
+   "hash": "cb3c09fd4fdd",
+   "text": "Boarding will begin thirty minutes before departure.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l07-4": {
+   "file": "l07-4.mp3",
+   "hash": "3d0ff262efad",
+   "text": "Passengers who need assistance should speak to a staff member at the gate. Thank you for your patience.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l08-0": {
+   "file": "l08-0.mp3",
+   "hash": "a829600a3193",
+   "text": "Hello, this message is for Mr. James Clark. This is Amy from Oakwood Dental Clinic.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l08-1": {
+   "file": "l08-1.mp3",
+   "hash": "b3f456425814",
+   "text": "I'm calling to remind you of your appointment with Dr. Patel on Monday, November 3, at nine A.M.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l08-2": {
+   "file": "l08-2.mp3",
+   "hash": "d8ac94c0e5be",
+   "text": "Please note that our clinic has moved to a new location at 45 Elm Street, right next to the public library.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l08-3": {
+   "file": "l08-3.mp3",
+   "hash": "6da2d29c9455",
+   "text": "Also, please arrive ten minutes early to fill out a new patient form.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l08-4": {
+   "file": "l08-4.mp3",
+   "hash": "811750460c64",
+   "text": "If you need to change your appointment, call us at 555-0182. Thank you.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l09-0": {
+   "file": "l09-0.mp3",
+   "hash": "8c7b4f9f81cb",
+   "text": "In local business news, the supermarket chain FreshMart announced today that it will open three new stores in the Greenville area next spring.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l09-1": {
+   "file": "l09-1.mp3",
+   "hash": "67f441f65f1f",
+   "text": "The new stores will feature self-checkout machines and a large section of organic products.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l09-2": {
+   "file": "l09-2.mp3",
+   "hash": "10f2b5478208",
+   "text": "The company says the expansion will create about two hundred jobs.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l09-3": {
+   "file": "l09-3.mp3",
+   "hash": "45ed858e4f94",
+   "text": "FreshMart will hold a job fair at the Greenville Community Center on Saturday, January 18.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l09-4": {
+   "file": "l09-4.mp3",
+   "hash": "0834ef262e95",
+   "text": "Now, let's turn to Linda Gomez for the weather forecast.",
+   "sp": "M",
+   "voice": "onwK4e9ZLuTAKqWW03F9"
+  },
+  "l10-0": {
+   "file": "l10-0.mp3",
+   "hash": "f93987ac3442",
+   "text": "Good morning, everyone, and welcome to the Morton Chocolate Factory. My name is Rachel, and I'll be your guide today.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l10-1": {
+   "file": "l10-1.mp3",
+   "hash": "c404c9d8ed8c",
+   "text": "Our tour will last about one hour.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l10-2": {
+   "file": "l10-2.mp3",
+   "hash": "074da00d611e",
+   "text": "First, we'll watch a short video about the history of the company, which was founded in 1952.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l10-3": {
+   "file": "l10-3.mp3",
+   "hash": "359a96084e59",
+   "text": "After that, you'll see how our chocolate is made on the production floor.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l10-4": {
+   "file": "l10-4.mp3",
+   "hash": "6074655ec6a7",
+   "text": "For safety reasons, please do not touch any of the machines, and keep your hair net on at all times.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  },
+  "l10-5": {
+   "file": "l10-5.mp3",
+   "hash": "890cfe9e261f",
+   "text": "At the end of the tour, everyone will receive a free box of chocolates at the gift shop.",
+   "sp": "W",
+   "voice": "XrExE9yKIg1WjnnlVkGX"
+  }
+ },
+ "model": "eleven_multilingual_v2",
+ "generatedAt": "2026-11-28T05:33:33.248Z"
+}
