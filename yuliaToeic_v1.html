@@ -327,6 +327,59 @@ details p, details li{ font-size:0.875rem; }
 .hero-diagnosis{ --hero-a:#ff7eb6; --hero-b:#8b6bff; }
 .hero-journey{ --hero-a:#34c38f; --hero-b:#4f7bff; }
 .hero-help{ --hero-a:#ffb347; --hero-b:#ff7eb6; }
+.hero-reading{ --hero-a:#4f7bff; --hero-b:#2bb3c0; }
+.hero-listening{ --hero-a:#1fa2a8; --hero-b:#34c38f; }
+/* 精読・シャドーイング */
+.set-list{ padding:4px 12px; }
+.set-row{ display:flex; align-items:center; gap:10px; padding:11px 2px; border-bottom:1px solid rgba(128,128,128,.15); color:inherit; text-decoration:none; }
+.set-row:last-child{ border-bottom:none; }
+.set-row.next{ background:rgba(255,159,107,.08); margin:0 -12px; padding:11px 14px; }
+.set-num{ flex:none; width:30px; height:30px; border-radius:50%; background:rgba(59,91,253,.1); color:var(--primary); font-weight:800;
+  display:flex; align-items:center; justify-content:center; font-size:0.875rem; }
+.set-body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:0.8125rem; }
+.set-title{ font-weight:700; font-size:0.9375rem; }
+.set-head{ margin:0 0 4px; }
+.section-title{ font-size:1rem; margin:18px 0 8px; }
+.doc-card{ position:relative; padding-top:30px; }
+.doc-type{ position:absolute; top:0; left:16px; background:var(--primary); color:#fff; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:0 0 8px 8px; }
+.doc-meta{ font-size:0.8125rem; color:var(--muted); border-bottom:1px dashed rgba(128,128,128,.35); padding-bottom:8px; margin-bottom:8px; }
+.doc-text{ margin:0; line-height:1.75; font-family:Georgia, 'Times New Roman', serif; font-size:1.0625rem; }
+.sent{ padding:8px 8px; margin:0 -8px; border-radius:10px; cursor:pointer; line-height:1.7; }
+.sent + .sent{ border-top:1px solid rgba(128,128,128,.12); }
+.sent-en{ font-family:Georgia, 'Times New Roman', serif; font-size:1.0625rem; }
+.sent.evidence .sent-en, .ev-sample{ background:linear-gradient(transparent 55%, rgba(255,200,50,.55) 55%); }
+.sent.open{ background:rgba(59,91,253,.06); }
+.sent-detail{ margin-top:6px; font-size:0.875rem; }
+.sent-ja{ font-weight:700; margin-bottom:4px; }
+.sent-note{ color:var(--muted); background:rgba(128,128,128,.08); border-radius:8px; padding:6px 8px; margin-bottom:4px; }
+.q-text{ margin:0 0 4px; line-height:1.6; }
+.q-ja{ margin:0 0 8px; font-size:0.8125rem; }
+.choice-letter{ display:inline-block; width:1.5em; font-weight:800; color:var(--muted); }
+.explain{ border-radius:12px; padding:10px 12px; margin-top:4px; font-size:0.875rem; }
+.explain p{ margin:4px 0 0; }
+.explain.ok{ background:rgba(47,158,68,.1); }
+.explain.ng{ background:rgba(229,72,77,.1); }
+.hint-card{ font-size:0.875rem; }
+.speed-row{ display:flex; align-items:center; gap:10px; }
+.speed-row .segmented{ flex:1; margin-bottom:10px; }
+.line-row{ display:flex; align-items:flex-start; gap:8px; padding:10px 4px; border-bottom:1px solid rgba(128,128,128,.12); border-radius:10px; }
+.line-row:last-child{ border-bottom:none; }
+.line-sp{ flex:none; font-size:1.375rem; line-height:1.3; }
+.line-body{ flex:1; min-width:0; }
+.line-en{ font-family:Georgia, 'Times New Roman', serif; font-size:1.0625rem; line-height:1.6; }
+.line-ja{ font-size:0.8125rem; }
+.speaking{ background:rgba(31,162,168,.14) !important; transition:background .2s; }
+.toggle-row{ display:flex; align-items:center; gap:8px; font-size:0.9375rem; cursor:pointer; }
+.toggle-row input{ width:20px; height:20px; }
+.shadow-nav{ display:flex; align-items:center; justify-content:space-between; font-weight:700; margin-bottom:10px; }
+.shadow-line{ display:flex; gap:8px; align-items:flex-start; padding:10px; border-radius:12px; background:rgba(128,128,128,.07); min-height:64px; }
+.shadow-btns{ display:flex; flex-direction:column; gap:8px; margin-top:12px; }
+.shadow-btns .row-flex .btn{ margin:0; }
+.rec-btn{ background:linear-gradient(135deg,#ff8fb1,#f7577f); }
+.rec-btn.recording{ animation:rec-pulse 1s ease-in-out infinite; }
+@keyframes rec-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(247,87,127,.5); } 50%{ box-shadow:0 0 0 8px rgba(247,87,127,0); } }
+.study-tile.reading .st-icon{ background:linear-gradient(160deg,#4f7bff,#2bb3c0); }
+.study-tile.listening .st-icon{ background:linear-gradient(160deg,#1fa2a8,#34c38f); }
 /* 使い方 */
 .home-help-link{ display:flex; justify-content:flex-end; gap:8px; margin:-6px 0 8px; }
 .home-help-link .sync-badge{ margin-right:auto; color:var(--success); }
@@ -462,14 +515,14 @@ const CONFIG = {
   modules: {
     audioPerception: {
       id: 'audioPerception', label: '音声知覚（シャドーイング）', targetParts: ['P3','P4'],
-      contentType: 'methodOnly', defaultMinutes: 15, kpiTemplate: 'シャドーイング素材数/週',
+      contentType: 'inApp', defaultMinutes: 15, kpiTemplate: 'シャドーイング素材数/週', route: '#/listening',
       method: {
         title: 'シャドーイングで音声知覚を自動化する',
         steps: [
           '①まず設問を解く（本番同様、音声は1回だけ）',
           '②スクリプトで意味・未知語を確認する（精聴）',
-          '③スクリプトを見ながらシャドーイングする',
-          '④スクリプトを見ずにシャドーイングする（自動化）',
+          '③スクリプトを見ながらシャドーイングする（録音して聞き比べると効果的）',
+          '④スクリプトを隠してシャドーイングする（自動化）',
         ],
         tip: '意味が分かっていない音声を影だけ追っても効果は薄いので、必ず精聴とセットで行う。素材はPart3・4の音声、または同レベルの教材音声。',
       },
@@ -498,11 +551,13 @@ const CONFIG = {
     },
     closeReading: {
       id: 'closeReading', label: '精読', targetParts: ['P7A','P7B'],
-      contentType: 'methodOnly', defaultMinutes: 12, kpiTemplate: '精読文書数/週',
+      contentType: 'inApp', defaultMinutes: 12, kpiTemplate: '精読文書数/週', route: '#/reading',
       method: {
         title: '精読で正確に読む力を作る',
         steps: [
-          '未知語・構文を辞書や解説で確認しながら1文ずつ丁寧に読む',
+          '①まず辞書なしで本文を読み、設問を解く',
+          '②1文ずつタップして、和訳と文の骨組み（S・V・O）を確かめる。わからなかった文ほどじっくり',
+          '③色のついた文（答えの根拠）を見て、どこを読めば解けたかを確認する',
           '複数文書（P7B）では、設問に必要な情報がどの文書にあるかを照合する練習をする',
         ],
         tip: '土台がない段階で速読に手を出すと「速く読めるが理解できない」状態になる。精読で正確さを作ってから多読で速度を上げる。',
@@ -563,6 +618,7 @@ const CONFIG = {
     playQuizCount: 5,    // ねこじゃらし(文法)
     petCardCount: 5,     // なでなで(単語カード)
     xpPerPetCard: 5,     // なでなでは自己申告なので控えめ
+    deepStudyXp: 20,     // 精読・シャドーイングを1本終えたときのボーナス(時間がかかるので多め)
     // レベルnからn+1に上がるのに必要なXP = levelBaseXp + levelStepXp*(n-1)
     levelBaseXp: 50,
     levelStepXp: 30,
@@ -610,6 +666,8 @@ const CONFIG = {
       { id: 'pet1', label: '1回なでなでする', event: 'petDone', goal: 1, action: 'startPet' },
       { id: 'grammarUnit', label: '文法を1ユニットやる', event: 'grammarUnitDone', goal: 1, href: '#/grammar', group: 'grammar' },
       { id: 'review5', label: '苦手を5問復習する', event: 'reviewAnswer', goal: 5, href: '#/vocab', requiresWrong: true },
+      { id: 'reading1', label: '精読を1本やる', event: 'readingDone', goal: 1, href: '#/reading', group: 'deep' },
+      { id: 'shadow1', label: 'シャドーイングを1本やる', event: 'listeningDone', goal: 1, href: '#/listening', group: 'deep' },
     ],
     // まだ今日やっていないお世話を、ねこが「おねだり」する
     moodLines: {
@@ -951,6 +1009,424 @@ const GRAMMAR_UNITS = [
   },
 ];
 
+/* ==================== 3.5 READING_SETS(精読・Part7形式のオリジナル文書) ====================
+   各セット: { id, part:'P7A'|'P7B', level:'600'|'800', title, docs:[{ type, meta:[見出し行], sentences:[{en, ja, note}] }],
+              questions:[{ q, ja, choices:[4つ], answer:正解の番号, explain, evidence:[[文書番号, 文番号], ...] }], vocab:[{w,m}] }
+   note=文の骨組み(S=主語/V=動詞/O=目的語/C=補語)と読むときのポイント。evidence=正解の根拠になる文(精読で色がつく) */
+const READING_SETS = [
+  {
+    id: "r01", part: "P7A", level: "600", title: "社内メール：オフィス移転のお知らせ",
+    docs: [{
+      type: "メール",
+      meta: ["To: All staff", "From: Linda Park, Office Manager", "Date: March 3", "Subject: Office move"],
+      sentences: [
+        { en: "I am writing to let you know that our office will move to the Harbor Tower on Ford Street next month.", ja: "来月、当社のオフィスがフォード通りのハーバータワーに移転することをお知らせします。", note: "S=I / V=am writing。to let you know that〜『〜をお知らせするために』はメール冒頭の決まり文句。that以下が本題" },
+        { en: "The move will take place over the weekend of April 12 so that regular business is not interrupted.", ja: "通常業務が中断されないよう、移転は4月12日の週末に行われます。", note: "S=The move / V=will take place『行われる』。so that S V『SがVするように』で目的を表す" },
+        { en: "Please pack your personal items in the boxes provided by Friday, April 11.", ja: "4月11日（金）までに、配布された箱に私物を詰めてください。", note: "命令文（Please+動詞）。the boxes provided＝『用意された箱』。過去分詞providedが後ろからboxesを説明" },
+        { en: "Computers and other equipment will be moved by a professional company, so you do not need to pack them.", ja: "パソコンなどの機器は専門業者が運ぶので、梱包する必要はありません。", note: "受け身 will be moved by〜『〜によって運ばれる』。so以下が結論" },
+        { en: "The new office is larger and includes two additional meeting rooms and a staff lounge.", ja: "新しいオフィスはより広く、会議室が2つ増え、スタッフラウンジもあります。", note: "S=The new office / V1=is (larger) / V2=includes。andで動詞が2つ並んでいる" },
+        { en: "Parking is available in the building's underground garage at a discounted monthly rate for employees.", ja: "建物の地下駐車場が、社員向けの割引月額料金で利用できます。", note: "S=Parking / V=is available。at a ... rate『〜の料金で』" },
+        { en: "If you have any questions, please contact me at extension 214.", ja: "質問があれば、内線214の私までご連絡ください。", note: "If節＋命令文。extension＝内線番号（TOEIC頻出）" }
+      ]
+    }],
+    questions: [
+      { q: "What is the purpose of the e-mail?", ja: "このメールの目的は何ですか。", choices: ["To announce an office relocation", "To introduce a new office manager", "To request feedback on a building", "To invite staff to a weekend event"], answer: 0, explain: "1文目で『オフィスがハーバータワーに移転する』と伝えているのが本題。目的を問う問題は冒頭を見るのが基本。", evidence: [[0, 0]] },
+      { q: "What are employees asked to do by April 11?", ja: "社員は4月11日までに何をするよう求められていますか。", choices: ["Move their computers", "Pack their personal belongings", "Reserve a parking space", "Visit the new building"], answer: 1, explain: "3文目『4月11日までに私物を箱に詰めて』。personal items が personal belongings に言いかえられている。パソコンは業者が運ぶので「パソコンを運ぶ」は誤り。", evidence: [[0, 2]] },
+      { q: "What is NOT mentioned about the new office?", ja: "新しいオフィスについて述べられていないことは何ですか。", choices: ["It has more meeting rooms.", "It includes a lounge for staff.", "It offers discounted parking.", "It is close to a train station."], answer: 3, explain: "NOT問題は選択肢を1つずつ本文と照合する。会議室(5文目)・ラウンジ(5文目)・駐車場の割引(6文目)は書かれているが、駅の近さは書かれていない。", evidence: [[0, 4], [0, 5]] }
+    ],
+    vocab: [{ w: "relocation", m: "移転" }, { w: "take place", m: "行われる" }, { w: "interrupt", m: "中断する" }, { w: "equipment", m: "機器・設備" }, { w: "additional", m: "追加の" }, { w: "extension", m: "内線" }]
+  },
+  {
+    id: "r02", part: "P7A", level: "600", title: "お知らせ：エレベーター点検",
+    docs: [{
+      type: "お知らせ",
+      meta: ["NOTICE TO ALL TENANTS", "Westfield Business Center"],
+      sentences: [
+        { en: "The east elevator will be closed for routine maintenance from Monday, June 9, to Wednesday, June 11.", ja: "東側エレベーターは、定期点検のため6月9日（月）から11日（水）まで使用できません。", note: "S=The east elevator / V=will be closed。for routine maintenance＝理由『定期点検のため』" },
+        { en: "During this time, tenants and visitors are asked to use the west elevator or the stairs.", ja: "この期間、テナントと来訪者は西側エレベーターか階段をご利用ください。", note: "be asked to do『〜するよう求められる』＝丁寧なお願いの言い方" },
+        { en: "Deliveries of large items should be scheduled after June 11, if possible.", ja: "大きな荷物の配達は、できれば6月11日以降に予定してください。", note: "S=Deliveries of large items（長い主語）/ V=should be scheduled。if possible『可能なら』" },
+        { en: "We apologize for any inconvenience this may cause.", ja: "ご不便をおかけしますが、ご了承ください。", note: "お知らせの定番表現。this may cause が inconvenience を後ろから説明（関係代名詞の省略）" },
+        { en: "For more information, please contact the building management office on the first floor.", ja: "詳しくは1階の管理事務所にお問い合わせください。", note: "命令文。on the first floor が office の場所を説明" }
+      ]
+    }],
+    questions: [
+      { q: "What is the notice mainly about?", ja: "このお知らせは主に何についてですか。", choices: ["A change in office hours", "A temporary closure of an elevator", "A new delivery service", "The opening of a management office"], answer: 1, explain: "1文目『東側エレベーターが点検で使えない』。期間限定なので temporary closure（一時的な閉鎖）と言いかえている。", evidence: [[0, 0]] },
+      { q: "What are tenants advised to do?", ja: "テナントは何をするよう勧められていますか。", choices: ["Avoid the building on Monday", "Schedule large deliveries for later", "Report problems to the elevator company", "Park in a different area"], answer: 1, explain: "3文目『大きな荷物の配達は6月11日以降に』＝後に予定する。", evidence: [[0, 2]] }
+    ],
+    vocab: [{ w: "tenant", m: "テナント・入居者" }, { w: "routine", m: "定期的な・いつもの" }, { w: "maintenance", m: "点検・保守" }, { w: "inconvenience", m: "不便" }, { w: "temporary", m: "一時的な" }]
+  },
+  {
+    id: "r03", part: "P7A", level: "600", title: "広告：カフェのケータリング",
+    docs: [{
+      type: "広告",
+      meta: ["Green Leaf Café — Now Offering Catering!"],
+      sentences: [
+        { en: "Are you planning a business lunch, a training session, or an office party?", ja: "ビジネスランチや研修、社内パーティーを計画していますか？", note: "広告の冒頭によくある呼びかけの疑問文。A, B, or C の並列" },
+        { en: "Green Leaf Café, which has served the downtown area for ten years, now delivers fresh sandwiches, salads, and desserts to your workplace.", ja: "10年間ダウンタウンで営業してきたグリーンリーフカフェが、新鮮なサンドイッチ・サラダ・デザートを職場にお届けします。", note: "S=Green Leaf Café / V=delivers。, which ... ten years, は主語の補足説明なので、いったん飛ばして読むと骨組みが見える" },
+        { en: "All of our dishes are made with locally grown vegetables.", ja: "料理はすべて地元で育った野菜を使っています。", note: "受け身 are made with〜『〜で作られる』。locally grown『地元で育てられた』" },
+        { en: "Orders must be placed at least 48 hours in advance.", ja: "ご注文は少なくとも48時間前までにお願いします。", note: "place an order『注文する』の受け身形。in advance『前もって』" },
+        { en: "Delivery is free for orders of more than 20 meals.", ja: "20食を超えるご注文は配達無料です。", note: "S=Delivery / V=is / C=free。for orders of more than 20 meals＝条件" },
+        { en: "Customers who place their first order this month will receive a 10 percent discount.", ja: "今月初めてご注文のお客様は10％割引になります。", note: "S=Customers（who ... this month が説明）/ V=will receive。主語が長いのでV（will receive）を探すのがコツ" },
+        { en: "Visit our Web site to see our full menu.", ja: "全メニューはウェブサイトでご覧ください。", note: "命令文。to see〜は目的『〜を見るために』" }
+      ]
+    }],
+    questions: [
+      { q: "What is being advertised?", ja: "何が広告されていますか。", choices: ["A new restaurant location", "A food delivery service for businesses", "A cooking class", "A farmers' market"], answer: 1, explain: "2文目『職場に料理を届ける』＝企業向けのケータリング（配達）サービス。", evidence: [[0, 1]] },
+      { q: "What is indicated about Green Leaf Café?", ja: "グリーンリーフカフェについて何がわかりますか。", choices: ["It recently opened.", "It uses local ingredients.", "It is open 24 hours.", "It delivers only desserts."], answer: 1, explain: "3文目『地元で育った野菜を使う』。10年営業しているので「最近開店した」は誤り。indicated問題は本文の言いかえを探す。", evidence: [[0, 2]] },
+      { q: "How can a customer get a discount?", ja: "どうすれば割引を受けられますか。", choices: ["By ordering more than 20 meals", "By ordering 48 hours in advance", "By placing a first order this month", "By visiting the café in person"], answer: 2, explain: "6文目『今月初めて注文すると10％割引』。20食超は配達無料の条件なので混同しないように。", evidence: [[0, 5]] }
+    ],
+    vocab: [{ w: "catering", m: "ケータリング（料理の出張・配達）" }, { w: "workplace", m: "職場" }, { w: "locally", m: "地元で" }, { w: "in advance", m: "前もって" }, { w: "ingredient", m: "材料" }]
+  },
+  {
+    id: "r04", part: "P7A", level: "800", title: "チャット：取引先への資料",
+    docs: [{
+      type: "テキストメッセージ",
+      meta: ["Kevin Ross [9:42 A.M.] / Maria Lopez [9:44 A.M.] ほか"],
+      sentences: [
+        { en: "Kevin Ross (9:42): Maria, are you still at the office? I left the sample folders on my desk.", ja: "ケビン（9:42）：マリア、まだ会社にいる？サンプルのフォルダーを机に置いてきちゃった。", note: "状況説明。leave（left）＝『置き忘れる』" },
+        { en: "Kevin Ross (9:43): The client meeting starts at 11, and I'm already on the train.", ja: "ケビン（9:43）：取引先との会議は11時からで、もう電車に乗ってるんだ。", note: "困っている理由。already『もう』がポイント" },
+        { en: "Maria Lopez (9:44): No problem. I'm leaving for a site visit near there anyway.", ja: "マリア（9:44）：大丈夫。どうせその近くに現場訪問に行くところだから。", note: "No problem.が依頼を引き受ける合図。anyway『どうせ・いずれにしても』" },
+        { en: "Maria Lopez (9:45): I can drop them off at the reception desk by 10:30.", ja: "マリア（9:45）：10時半までに受付に届けられるよ。", note: "drop off『（物を）置いていく・届ける』。by 10:30『10時半までに』（期限）" },
+        { en: "Kevin Ross (9:46): You're a lifesaver! I'll tell the receptionist to expect you.", ja: "ケビン（9:46）：命の恩人だよ！受付の人に君が来ると伝えておくね。", note: "lifesaver＝『とても助かる人』。tell 人 to do『人に〜するよう伝える』" }
+      ]
+    }],
+    questions: [
+      { q: "Why did Mr. Ross contact Ms. Lopez?", ja: "ロスさんはなぜロペスさんに連絡しましたか。", choices: ["He forgot some materials.", "He missed his train.", "He needs directions to a client's office.", "He wants to change the meeting time."], answer: 0, explain: "1文目『サンプルのフォルダーを机に置いてきた』＝資料を忘れた。folders を materials と言いかえ。", evidence: [[0, 0]] },
+      { q: "At 9:46, what does Mr. Ross mean when he writes, “You're a lifesaver”?", ja: "9時46分の『You're a lifesaver』はどういう意味ですか。", choices: ["He thinks Ms. Lopez works too hard.", "He is grateful for Ms. Lopez's help.", "He wants Ms. Lopez to attend the meeting.", "He is worried about the schedule."], answer: 1, explain: "意図問題は直前の流れで判断する。マリアが『10時半までに届ける』と申し出た直後なので、感謝を表している。", evidence: [[0, 3], [0, 4]] }
+    ],
+    vocab: [{ w: "client", m: "取引先・顧客" }, { w: "site visit", m: "現場訪問" }, { w: "drop off", m: "届ける・置いていく" }, { w: "reception desk", m: "受付" }, { w: "grateful", m: "感謝している" }]
+  },
+  {
+    id: "r05", part: "P7A", level: "800", title: "記事：地元企業の工場拡張",
+    docs: [{
+      type: "新聞記事",
+      meta: ["Brighton Daily News — Business"],
+      sentences: [
+        { en: "Nolan Furniture, a manufacturer of office chairs based in Brighton, announced on Tuesday that it will expand its factory on Mill Road.", ja: "ブライトンを拠点とするオフィスチェアメーカーのノーラン家具は火曜日、ミル通りの工場を拡張すると発表した。", note: "S=Nolan Furniture / V=announced / O=that節。, a manufacturer ... Brighton, は会社の説明（同格）" },
+        { en: "The project, which is expected to cost about $8 million, will add 40,000 square feet of production space.", ja: "約800万ドルかかる見込みのこの計画で、4万平方フィートの生産スペースが増える。", note: "S=The project / V=will add。, which ... million, は補足。be expected to do『〜する見込み』" },
+        { en: "According to company president Helen Nolan, demand for the firm's products has grown rapidly since it began selling online two years ago.", ja: "社長のヘレン・ノーラン氏によると、2年前にネット販売を始めて以来、製品の需要が急速に伸びている。", note: "According to〜『〜によると』。S=demand（for ... products が説明）/ V=has grown（現在完了：今まで伸び続けている）" },
+        { en: "“We simply cannot keep up with orders in our current space,” she said.", ja: "「今のスペースでは注文に追いつけないのです」と彼女は語った。", note: "keep up with〜『〜に遅れずについていく』" },
+        { en: "Construction will begin in May and is scheduled to be completed by the end of the year.", ja: "工事は5月に始まり、年末までに完了する予定だ。", note: "S=Construction / V1=will begin / V2=is scheduled to be completed（予定されている）" },
+        { en: "The company also plans to hire about 60 new workers once the expansion is finished.", ja: "同社は拡張が終わり次第、約60人を新たに雇う計画だ。", note: "once S V『いったんSがVしたら・〜し次第』。onceは接続詞として使われている" }
+      ]
+    }],
+    questions: [
+      { q: "Why is Nolan Furniture expanding its factory?", ja: "ノーラン家具はなぜ工場を拡張するのですか。", choices: ["To start producing a new type of product", "To meet growing demand", "To move away from the city center", "To reduce production costs"], answer: 1, explain: "3〜4文目『ネット販売で需要が急増し、今のスペースでは注文に追いつけない』＝増える需要に応えるため。", evidence: [[0, 2], [0, 3]] },
+      { q: "When will construction be finished?", ja: "工事はいつ終わる予定ですか。", choices: ["In May", "In two years", "By the end of the year", "On Tuesday"], answer: 2, explain: "5文目『年末までに完了予定』。5月は開始時期なので注意。", evidence: [[0, 4]] },
+      { q: "What is suggested about the company?", ja: "この会社について何が示唆されていますか。", choices: ["It will create new jobs.", "It recently changed presidents.", "It sells products only in stores.", "It has a factory in another city."], answer: 0, explain: "6文目『拡張後に約60人を雇う』＝新しい仕事（雇用）が生まれる。ネット販売をしているので「店舗でのみ販売」は誤り。", evidence: [[0, 5]] }
+    ],
+    vocab: [{ w: "manufacturer", m: "製造業者・メーカー" }, { w: "expand", m: "拡張する" }, { w: "demand", m: "需要" }, { w: "rapidly", m: "急速に" }, { w: "keep up with", m: "〜についていく" }, { w: "construction", m: "工事・建設" }]
+  },
+  {
+    id: "r06", part: "P7A", level: "600", title: "社内メモ：経費精算の新システム",
+    docs: [{
+      type: "社内メモ",
+      meta: ["MEMO", "To: All Employees", "From: Accounting Department", "Re: New expense system"],
+      sentences: [
+        { en: "Starting on October 1, all travel and business expenses must be submitted through ExpensePro, our new online system.", ja: "10月1日から、出張費や業務経費はすべて新しいオンラインシステム「ExpensePro」で提出してください。", note: "Starting on〜『〜から』。S=all ... expenses / V=must be submitted（受け身）。, our new online system は ExpensePro の説明" },
+        { en: "Paper forms will no longer be accepted after September 30.", ja: "9月30日以降、紙の申請書は受け付けられなくなります。", note: "no longer『もはや〜ない』。受け身 will be accepted" },
+        { en: "With the new system, employees can upload photos of receipts directly from their phones.", ja: "新システムでは、スマートフォンから直接レシートの写真をアップロードできます。", note: "With〜『〜があれば・〜を使うと』。S=employees / V=can upload" },
+        { en: "Reimbursements will be processed within five business days instead of the current two weeks.", ja: "経費の払い戻しは、現在の2週間ではなく5営業日以内に処理されます。", note: "instead of〜『〜の代わりに』。business days『営業日』" },
+        { en: "Training sessions will be held in Conference Room B on September 22 and 24.", ja: "研修会は9月22日と24日に会議室Bで開かれます。", note: "be held『開かれる・行われる』（TOEIC頻出）" },
+        { en: "Please sign up for one session by contacting Tom Hayes in Accounting.", ja: "経理部のトム・ヘイズに連絡して、どちらか1回に申し込んでください。", note: "sign up for〜『〜に申し込む』。by doing『〜することによって』" }
+      ]
+    }],
+    questions: [
+      { q: "What will happen after September 30?", ja: "9月30日以降に何が起こりますか。", choices: ["Paper forms will not be accepted.", "Employees will receive new phones.", "The accounting office will move.", "Training sessions will begin."], answer: 0, explain: "2文目『9月30日以降、紙の申請書は受け付けない』。", evidence: [[0, 1]] },
+      { q: "What is one benefit of the new system?", ja: "新システムの利点の1つは何ですか。", choices: ["Employees can travel more often.", "Payments will be made faster.", "Receipts are no longer necessary.", "Expenses can be approved by phone call."], answer: 1, explain: "4文目『払い戻しが2週間→5営業日に』＝支払いが早くなる。レシートは写真で出すので「レシートが不要になる」は誤り。", evidence: [[0, 3]] },
+      { q: "Why should employees contact Mr. Hayes?", ja: "社員はなぜヘイズさんに連絡すべきですか。", choices: ["To get a receipt", "To reserve a conference room", "To register for a training session", "To request a paper form"], answer: 2, explain: "6文目『ヘイズさんに連絡して研修に申し込んで』。sign up for を register for と言いかえ。", evidence: [[0, 5]] }
+    ],
+    vocab: [{ w: "expense", m: "経費" }, { w: "submit", m: "提出する" }, { w: "receipt", m: "領収書・レシート" }, { w: "reimbursement", m: "払い戻し・精算" }, { w: "sign up for", m: "〜に申し込む" }, { w: "register", m: "登録する・申し込む" }]
+  },
+  {
+    id: "r07", part: "P7A", level: "800", title: "求人広告：営業アシスタント",
+    docs: [{
+      type: "求人広告",
+      meta: ["JOB OPENING: Sales Assistant", "Carter Office Supplies"],
+      sentences: [
+        { en: "Carter Office Supplies is seeking a full-time sales assistant to support our growing team in Denver.", ja: "カーター事務用品は、拡大中のデンバーのチームを支える正社員の営業アシスタントを募集しています。", note: "is seeking＝『探している（募集中）』。to support〜は目的・役割" },
+        { en: "The successful candidate will prepare price quotes, respond to customer inquiries, and update sales records.", ja: "採用された方には、見積書の作成、顧客の問い合わせ対応、販売記録の更新をお願いします。", note: "S=The successful candidate『採用される人』/ V=prepare, respond, update の3つ" },
+        { en: "Applicants should have at least two years of experience in an office environment.", ja: "応募者はオフィス勤務の経験が2年以上あること。", note: "should have『〜があるべき』＝応募条件。at least『少なくとも』" },
+        { en: "Familiarity with spreadsheet software is required, and knowledge of Spanish is a plus.", ja: "表計算ソフトに慣れていることが必須で、スペイン語の知識があれば尚可です。", note: "required『必須』と a plus『あれば有利』の違いが設問でよく狙われる" },
+        { en: "To apply, send a résumé and cover letter to hr@carteroffice.com by July 15.", ja: "応募するには、7月15日までに履歴書とカバーレターを送ってください。", note: "To apply,『応募するには』。命令文 send〜" },
+        { en: "Interviews will be conducted during the last week of July.", ja: "面接は7月の最終週に行います。", note: "conduct『実施する』の受け身" }
+      ]
+    }],
+    questions: [
+      { q: "What is one of the duties of the position?", ja: "この職の業務の1つは何ですか。", choices: ["Training new employees", "Preparing price estimates", "Delivering office supplies", "Teaching Spanish"], answer: 1, explain: "2文目 prepare price quotes（見積書を作る）。quotes を estimates と言いかえ。", evidence: [[0, 1]] },
+      { q: "What is a requirement for the job?", ja: "この仕事の必須条件は何ですか。", choices: ["Knowledge of Spanish", "A university degree", "Experience with spreadsheet software", "Experience in sales management"], answer: 2, explain: "4文目『表計算ソフトに慣れていることが必須（required）』。スペイン語は a plus（あれば有利）なので必須ではない。", evidence: [[0, 3]] },
+      { q: "What will happen in late July?", ja: "7月下旬に何がありますか。", choices: ["Applications will be accepted.", "Interviews will take place.", "A new office will open.", "Sales records will be updated."], answer: 1, explain: "6文目『7月の最終週に面接』。conducted を take place と言いかえ。", evidence: [[0, 5]] }
+    ],
+    vocab: [{ w: "seek", m: "探し求める" }, { w: "candidate", m: "候補者" }, { w: "quote", m: "見積もり" }, { w: "inquiry", m: "問い合わせ" }, { w: "applicant", m: "応募者" }, { w: "familiarity", m: "精通・なじみ" }]
+  },
+  {
+    id: "r08", part: "P7B", level: "800", title: "メール＋注文書：届いた商品のまちがい",
+    docs: [
+      {
+        type: "メール",
+        meta: ["To: orders@brightprint.com", "From: Sarah Kim, Lakeview Dental Clinic", "Date: May 20", "Subject: Order #4471"],
+        sentences: [
+          { en: "I am writing about the order we received yesterday.", ja: "昨日届いた注文の件でご連絡します。", note: "we received yesterday が the order を説明（関係代名詞の省略）" },
+          { en: "We ordered 500 appointment cards, but only 300 were in the box.", ja: "予約カードを500枚注文しましたが、箱には300枚しか入っていませんでした。", note: "but で『期待と実際の差』を示す＝問題点の提示" },
+          { en: "In addition, the clinic's phone number on the cards is incorrect.", ja: "さらに、カードに印刷された医院の電話番号がまちがっています。", note: "In addition『さらに』＝問題がもう1つあるサイン" },
+          { en: "The last two digits should be 58, not 85.", ja: "下2桁は85ではなく58が正しいです。", note: "A, not B『BではなくA』" },
+          { en: "Since we need the cards for patients next week, could you send a corrected order as soon as possible?", ja: "来週患者さんに使うので、修正したものをできるだけ早く送っていただけますか。", note: "Since＝『〜なので』（理由）。could you〜?＝丁寧な依頼。ここがメールの目的" }
+        ]
+      },
+      {
+        type: "注文書",
+        meta: ["BrightPrint — Order Summary #4471", "Customer: Lakeview Dental Clinic"],
+        sentences: [
+          { en: "Item: Appointment cards (two-sided) — Quantity: 500 — Price: $45.00", ja: "品目：予約カード（両面）／数量：500／価格：45ドル", note: "表は項目名と数字を対応させて読む" },
+          { en: "Item: Business cards — Quantity: 200 — Price: $30.00", ja: "品目：名刺／数量：200／価格：30ドル", note: "2つ目の品目。メールでは触れられていない" },
+          { en: "Shipping: Standard (3–5 business days) — $8.00", ja: "配送：通常便（3〜5営業日）／8ドル", note: "配送方法と日数" },
+          { en: "Note: Rush orders (next-day delivery) are available for an additional $15.", ja: "備考：特急注文（翌日配達）は追加15ドルで承ります。", note: "Note（備考）の情報は設問で狙われやすい" }
+        ]
+      }
+    ],
+    questions: [
+      { q: "Why did Ms. Kim write the e-mail?", ja: "キムさんはなぜメールを書きましたか。", choices: ["To place a new order for business cards", "To report problems with an order", "To ask about prices for printing", "To change a delivery address"], answer: 1, explain: "メールの2〜4文目で『枚数が足りない』『電話番号がまちがい』と問題を伝えている。", evidence: [[0, 1], [0, 2]] },
+      { q: "How many appointment cards are missing?", ja: "予約カードは何枚足りませんか。", choices: ["58", "200", "300", "500"], answer: 1, explain: "500枚注文して300枚しか入っていない→500−300＝200枚不足。計算が必要なタイプ。", evidence: [[0, 1]] },
+      { q: "What is indicated about the appointment cards?", ja: "予約カードについて何がわかりますか。", choices: ["They are printed on both sides.", "They cost $30.", "They were sent by rush delivery.", "They were designed by Ms. Kim."], answer: 0, explain: "注文書1行目 two-sided（両面）＝printed on both sides。30ドルは名刺の値段。", evidence: [[1, 0]] },
+      { q: "What will BrightPrint most likely charge to send the corrected cards by the next day?", ja: "修正したカードを翌日届けるには、BrightPrintはいくら追加で請求すると考えられますか。", choices: ["$8", "$15", "$30", "$45"], answer: 1, explain: "メール『できるだけ早く』＋注文書の備考『翌日配達は追加15ドル』。2つの文書を組み合わせて答える、P7Bの典型問題。", evidence: [[0, 4], [1, 3]] }
+    ],
+    vocab: [{ w: "appointment", m: "予約" }, { w: "incorrect", m: "まちがった" }, { w: "digit", m: "（数字の）桁" }, { w: "patient", m: "患者" }, { w: "quantity", m: "数量" }, { w: "rush order", m: "特急注文" }]
+  },
+  {
+    id: "r09", part: "P7B", level: "800", title: "ウェブページ＋メール：ビジネス講座",
+    docs: [
+      {
+        type: "ウェブページ",
+        meta: ["Riverside Community College — Professional Workshops (Fall)"],
+        sentences: [
+          { en: "Effective Presentations — Saturdays, Sept. 6–27 — Instructor: Mark Evans — $120", ja: "効果的なプレゼン／9月6日〜27日の土曜日／講師：マーク・エバンズ／120ドル", note: "講座ごとに『名前・日程・講師・料金』が並ぶ" },
+          { en: "Business Writing — Tuesday evenings, Oct. 7–28 — Instructor: Grace Lee — $100", ja: "ビジネス文書／10月7日〜28日の火曜夜／講師：グレース・リー／100ドル", note: "evenings＝夜の時間帯の講座" },
+          { en: "Project Management Basics — Saturdays, Oct. 4–25 — Instructor: Grace Lee — $150", ja: "プロジェクト管理の基礎／10月4日〜25日の土曜日／講師：グレース・リー／150ドル", note: "同じ講師が2つ担当している点に注目" },
+          { en: "Members of the Riverside Business Association receive 20 percent off all workshops.", ja: "リバーサイド商工会の会員は全講座が20％引きになります。", note: "割引条件。料金を計算させる設問のヒント" }
+        ]
+      },
+      {
+        type: "メール",
+        meta: ["To: workshops@riversidecc.edu", "From: Daniel Moore", "Date: August 25", "Subject: Registration question"],
+        sentences: [
+          { en: "I would like to sign up for one of your fall workshops.", ja: "秋の講座の1つに申し込みたいと思っています。", note: "would like to do『〜したい』（丁寧）" },
+          { en: "I work during the week, so I can only attend classes on weekends.", ja: "平日は仕事なので、週末しか受講できません。", note: "so で結論。weekends＝条件のヒント" },
+          { en: "I am especially interested in a course taught by Ms. Lee, since a colleague recommended her highly.", ja: "同僚に強く勧められたので、特にリー先生の講座に興味があります。", note: "a course taught by Ms. Lee『リー先生によって教えられる講座』。since＝理由" },
+          { en: "Also, I am a member of the Riverside Business Association.", ja: "また、私はリバーサイド商工会の会員です。", note: "ウェブページの割引条件とつながる情報" },
+          { en: "Could you tell me whether there are still seats available?", ja: "まだ空席があるか教えていただけますか。", note: "whether S V『SがVするかどうか』" }
+        ]
+      }
+    ],
+    questions: [
+      { q: "What is the purpose of Mr. Moore's e-mail?", ja: "ムーアさんのメールの目的は何ですか。", choices: ["To ask about seat availability", "To cancel a registration", "To apply for a teaching job", "To recommend an instructor"], answer: 0, explain: "最後の文『空席があるか教えて』が問い合わせの中心。冒頭の『申し込みたい』とあわせて、空席確認が目的。", evidence: [[1, 4]] },
+      { q: "Which workshop will Mr. Moore most likely take?", ja: "ムーアさんはどの講座を受ける可能性が高いですか。", choices: ["Effective Presentations", "Business Writing", "Project Management Basics", "None of the workshops"], answer: 2, explain: "条件①週末だけ（メール2文目）②リー先生（メール3文目）。リー先生の講座は火曜夜の Business Writing と土曜の Project Management Basics → 土曜の方。2文書の照合問題。", evidence: [[1, 1], [1, 2], [0, 2]] },
+      { q: "How much will Mr. Moore probably pay?", ja: "ムーアさんはいくら払うと考えられますか。", choices: ["$96", "$100", "$120", "$150"], answer: 2, explain: "受ける講座は Project Management Basics（150ドル）。ムーアさんは商工会の会員（メール4文目）なので20％引き→150×0.8＝120ドル。96ドルは Effective Presentations を割引した金額なので引っかけ。", evidence: [[0, 2], [0, 3], [1, 3]] },
+      { q: "In the e-mail, the word “highly” in paragraph 1, line 3, is closest in meaning to", ja: "メール3文目の『highly』に最も近い意味は？", choices: ["tall", "strongly", "expensively", "loudly"], answer: 1, explain: "recommend highly＝『強く勧める』。同義語問題は文の中での意味で選ぶ（『高く』ではない）。", evidence: [[1, 2]] }
+    ],
+    vocab: [{ w: "workshop", m: "講座・研修会" }, { w: "instructor", m: "講師" }, { w: "association", m: "協会・組合" }, { w: "colleague", m: "同僚" }, { w: "availability", m: "空き状況" }, { w: "registration", m: "登録・申し込み" }]
+  },
+  {
+    id: "r10", part: "P7B", level: "800", title: "広告＋口コミ：ホテルの会議プラン",
+    docs: [
+      {
+        type: "広告",
+        meta: ["Seaside Grand Hotel — Conference Packages"],
+        sentences: [
+          { en: "Host your next company event at the Seaside Grand Hotel, just five minutes from Portland Airport.", ja: "次の会社のイベントは、ポートランド空港からわずか5分のシーサイドグランドホテルで。", note: "命令文で始まる広告。, just five minutes〜 はホテルの立地の補足" },
+          { en: "Our Standard Package includes a meeting room, a projector, and coffee service for $40 per person.", ja: "スタンダードプランは会議室・プロジェクター・コーヒーサービス込みで1人40ドルです。", note: "includes A, B, and C＝プランの中身" },
+          { en: "The Premium Package adds a buffet lunch and free Wi-Fi for $65 per person.", ja: "プレミアムプランはさらにビュッフェランチと無料Wi-Fiがついて1人65ドルです。", note: "adds＝スタンダードに『追加して』という意味。つまりWi-Fiはプレミアムのみ" },
+          { en: "Groups of 30 or more can use our airport shuttle bus at no charge.", ja: "30人以上の団体は空港シャトルバスを無料で利用できます。", note: "at no charge『無料で』＝free" }
+        ]
+      },
+      {
+        type: "口コミ",
+        meta: ["Review by Akira Tanaka — ★★★★☆"],
+        sentences: [
+          { en: "Our team of 25 people held a one-day sales meeting at the Seaside Grand last month.", ja: "先月、25人のチームでシーサイドグランドで1日の営業会議を開きました。", note: "人数（25人）は広告の条件（30人以上）と比べるための情報" },
+          { en: "The buffet lunch was excellent, and the staff were very helpful.", ja: "ビュッフェランチはすばらしく、スタッフもとても親切でした。", note: "buffet lunch があった＝どのプランか判断できる" },
+          { en: "My only complaint is that we had to take taxis from the airport.", ja: "唯一の不満は、空港からタクシーに乗らなければならなかったことです。", note: "My only complaint is that〜＝不満点。なぜシャトルが使えなかったかは広告と照合" },
+          { en: "Even so, I would choose this hotel again for future events.", ja: "それでも、今後のイベントでまたこのホテルを選びたいと思います。", note: "Even so『それでも』＝全体としては満足" }
+        ]
+      }
+    ],
+    questions: [
+      { q: "What is mentioned about the hotel?", ja: "ホテルについて何が述べられていますか。", choices: ["It is located near an airport.", "It has a swimming pool.", "It recently opened.", "It offers discounts for long stays."], answer: 0, explain: "広告1文目『ポートランド空港から5分』。", evidence: [[0, 0]] },
+      { q: "Which package did Mr. Tanaka's team most likely choose?", ja: "タナカさんのチームはどちらのプランを選んだと考えられますか。", choices: ["The Standard Package", "The Premium Package", "A package with free shuttle service", "A package without a meeting room"], answer: 1, explain: "口コミ『ビュッフェランチがすばらしかった』＋広告『ビュッフェランチはプレミアムプラン』→プレミアム。", evidence: [[1, 1], [0, 2]] },
+      { q: "Why did Mr. Tanaka's team have to take taxis?", ja: "タナカさんのチームはなぜタクシーに乗る必要がありましたか。", choices: ["The shuttle bus was being repaired.", "Their group was too small for the free shuttle.", "They arrived too late at night.", "The hotel was far from the airport."], answer: 1, explain: "広告『30人以上なら無料シャトル』＋口コミ『25人のチーム』→人数が足りず使えなかった。両方を読まないと解けない問題。", evidence: [[0, 3], [1, 0], [1, 2]] },
+      { q: "What does Mr. Tanaka say about the hotel?", ja: "タナカさんはホテルについて何と言っていますか。", choices: ["He would use it again.", "The meeting room was too small.", "The lunch was too expensive.", "The staff were unfriendly."], answer: 0, explain: "口コミ最後『今後のイベントでまた選びたい』。staff は helpful（親切）なので「スタッフが不親切」は逆。", evidence: [[1, 3]] }
+    ],
+    vocab: [{ w: "host", m: "（催しを）主催する・開く" }, { w: "package", m: "セットプラン" }, { w: "per person", m: "1人あたり" }, { w: "at no charge", m: "無料で" }, { w: "complaint", m: "不満・苦情" }, { w: "even so", m: "それでも" }]
+  }
+];
+
+/* ==================== 3.6 LISTENING_SETS(シャドーイング・Part3/4形式のオリジナル音声スクリプト) ====================
+   各セット: { id, part:'P3'|'P4', level, title, scene(場面の説明), lines:[{ sp:'M'|'W', en, ja }],
+              questions:[{ q, ja, choices, answer, explain }], vocab:[{w,m}] }
+   sp: M=男性の声 / W=女性の声(読み上げ機能で声の高さ・種類を変える) */
+const LISTENING_SETS = [
+  {
+    id: "l01", part: "P3", level: "600", title: "会議の日程変更", scene: "同僚どうしの会話",
+    lines: [
+      { sp: "W", en: "Hi, Tom. Do you have a minute? It's about tomorrow's budget meeting.", ja: "トム、ちょっといい？明日の予算会議のことなんだけど。" },
+      { sp: "M", en: "Sure. Is there a problem?", ja: "いいよ。何か問題？" },
+      { sp: "W", en: "The finance director's flight was delayed, so she won't be back until Thursday.", ja: "財務部長の飛行機が遅れて、木曜日まで戻れないの。" },
+      { sp: "M", en: "I see. Then let's move the meeting to Thursday afternoon.", ja: "なるほど。じゃあ会議は木曜の午後にしよう。" },
+      { sp: "W", en: "Good idea. I'll book the conference room and send everyone an updated invitation.", ja: "いいね。会議室を予約して、みんなに新しい招待を送っておくわ。" }
+    ],
+    questions: [
+      { q: "What are the speakers mainly discussing?", ja: "2人は主に何について話していますか。", choices: ["A budget report", "A meeting schedule", "A business trip", "A new director"], answer: 1, explain: "予算会議の日程を木曜に移す話。budget は会議の名前に出てくるだけなので「予算報告」は引っかけ。" },
+      { q: "Why is the director unavailable?", ja: "部長はなぜ都合がつかないのですか。", choices: ["She is sick.", "Her flight was delayed.", "She is meeting a client.", "She is on vacation."], answer: 1, explain: "女性の2回目の発言『飛行機が遅れて木曜まで戻れない』。" },
+      { q: "What will the woman do next?", ja: "女性は次に何をしますか。", choices: ["Call the director", "Cancel the meeting", "Reserve a room", "Prepare a budget"], answer: 2, explain: "最後の発言『会議室を予約する（book）』＝reserve a room。" }
+    ],
+    vocab: [{ w: "budget", m: "予算" }, { w: "delayed", m: "遅れた" }, { w: "book", m: "予約する" }, { w: "invitation", m: "招待（状）" }]
+  },
+  {
+    id: "l02", part: "P3", level: "600", title: "レストランの予約電話", scene: "客とレストラン店員の電話",
+    lines: [
+      { sp: "M", en: "Good afternoon, Bella Vista Restaurant. How can I help you?", ja: "こんにちは、ベラビスタレストランです。ご用件をどうぞ。" },
+      { sp: "W", en: "Hello. I'd like to reserve a table for twelve people this Friday evening. It's for a colleague's retirement party.", ja: "こんにちは。今週金曜の夜に12人で予約したいのですが。同僚の退職パーティーなんです。" },
+      { sp: "M", en: "Let me check. We're fully booked at seven, but we have a private room available at six thirty.", ja: "確認します。7時は満席ですが、6時半なら個室が空いています。" },
+      { sp: "W", en: "Six thirty works. Can we bring our own cake?", ja: "6時半で大丈夫です。ケーキを持ち込んでもいいですか？" },
+      { sp: "M", en: "Of course. There's no extra charge for that. May I have your name and phone number?", ja: "もちろんです。追加料金はかかりません。お名前とお電話番号をいただけますか？" }
+    ],
+    questions: [
+      { q: "What is the woman planning?", ja: "女性は何を計画していますか。", choices: ["A job interview", "A retirement party", "A cooking class", "A business lunch"], answer: 1, explain: "女性の1回目の発言『同僚の退職パーティー』。" },
+      { q: "What does the man say about seven o'clock?", ja: "男性は7時について何と言っていますか。", choices: ["The restaurant is closed.", "No tables are available.", "A private room is free.", "The chef will arrive."], answer: 1, explain: "fully booked＝満席。No tables are available と言いかえ。" },
+      { q: "What does the woman ask about?", ja: "女性は何について尋ねていますか。", choices: ["Parking", "The menu", "Bringing a cake", "Payment options"], answer: 2, explain: "『ケーキを持ち込んでもいい？』と聞いている。" }
+    ],
+    vocab: [{ w: "reserve", m: "予約する" }, { w: "retirement", m: "退職" }, { w: "fully booked", m: "予約でいっぱい" }, { w: "private room", m: "個室" }, { w: "extra charge", m: "追加料金" }]
+  },
+  {
+    id: "l03", part: "P3", level: "800", title: "コピー機の故障", scene: "オフィスでの会話",
+    lines: [
+      { sp: "M", en: "Excuse me, Ms. Chen. The copier on the third floor keeps jamming, and I need to print fifty handouts for this afternoon's workshop.", ja: "すみません、チェンさん。3階のコピー機がずっと紙詰まりしていて、午後の研修用に配布資料を50部印刷しないといけないんです。" },
+      { sp: "W", en: "Oh no, not again. The repair technician isn't coming until tomorrow morning.", ja: "あら、またなの。修理の人は明日の朝まで来ないのよ。" },
+      { sp: "M", en: "Is there another machine I could use?", ja: "ほかに使える機械はありますか？" },
+      { sp: "W", en: "The one in the sales department works fine. Just tell them I sent you.", ja: "営業部のは問題なく動くわ。私に言われて来たと伝えて。" },
+      { sp: "M", en: "Thanks. I'll head down there right now.", ja: "ありがとうございます。今すぐ行きます。" }
+    ],
+    questions: [
+      { q: "What problem does the man mention?", ja: "男性はどんな問題を述べていますか。", choices: ["A workshop was canceled.", "A machine is not working properly.", "Some handouts contain errors.", "He missed a deadline."], answer: 1, explain: "『コピー機がずっと紙詰まりする（keeps jamming）』＝正常に動かない。" },
+      { q: "What does the woman imply when she says, “not again”?", ja: "女性の『not again』はどういう意味ですか。", choices: ["The problem has happened before.", "She will not help the man.", "The workshop is not necessary.", "She cannot attend the workshop."], answer: 0, explain: "『またなの』＝前にも同じことが起きた。意図問題は言い方と場面で判断する。" },
+      { q: "Where will the man go next?", ja: "男性は次にどこへ行きますか。", choices: ["To a repair shop", "To the sales department", "To the third floor", "To a workshop room"], answer: 1, explain: "女性が営業部のコピー機を勧め、男性が『今すぐ行く』と答えている。" }
+    ],
+    vocab: [{ w: "copier", m: "コピー機" }, { w: "jam", m: "（紙が）詰まる" }, { w: "handout", m: "配布資料" }, { w: "technician", m: "技術者" }, { w: "head", m: "向かう" }]
+  },
+  {
+    id: "l04", part: "P3", level: "600", title: "ホテルのチェックイン", scene: "ホテルのフロントでの会話",
+    lines: [
+      { sp: "W", en: "Welcome to the Parkside Hotel. Are you checking in?", ja: "パークサイドホテルへようこそ。チェックインですか？" },
+      { sp: "M", en: "Yes. I have a reservation under the name David Brown, for three nights.", ja: "はい。デイビッド・ブラウンの名前で3泊予約しています。" },
+      { sp: "W", en: "Thank you, Mr. Brown. Your room is on the eighth floor. Breakfast is served in the lobby restaurant from six to ten.", ja: "ありがとうございます、ブラウン様。お部屋は8階です。朝食はロビーのレストランで6時から10時までです。" },
+      { sp: "M", en: "Great. Is there somewhere I can print some documents? I have a presentation tomorrow.", ja: "よかった。どこかで書類を印刷できますか？明日プレゼンがあるんです。" },
+      { sp: "W", en: "Yes, our business center on the second floor is open twenty-four hours.", ja: "はい、2階のビジネスセンターが24時間ご利用いただけます。" }
+    ],
+    questions: [
+      { q: "Where does the conversation take place?", ja: "会話はどこで行われていますか。", choices: ["At an airport", "At a hotel", "At a restaurant", "At a print shop"], answer: 1, explain: "冒頭『パークサイドホテルへようこそ』。場所の問題は最初の1文がカギ。" },
+      { q: "What does the man need to do?", ja: "男性は何をする必要がありますか。", choices: ["Change his room", "Print some documents", "Book a taxi", "Extend his stay"], answer: 1, explain: "『書類を印刷できる場所は？』と聞いている。" },
+      { q: "According to the woman, what is on the second floor?", ja: "女性によると、2階には何がありますか。", choices: ["A restaurant", "A gym", "A business center", "The man's room"], answer: 2, explain: "最後の発言『2階のビジネスセンター』。8階は部屋、ロビーはレストラン。" }
+    ],
+    vocab: [{ w: "check in", m: "チェックインする" }, { w: "reservation", m: "予約" }, { w: "serve", m: "（食事を）出す" }, { w: "document", m: "書類" }]
+  },
+  {
+    id: "l05", part: "P3", level: "800", title: "新商品の発売延期", scene: "マーケティング部の打ち合わせ",
+    lines: [
+      { sp: "M", en: "Sophie, I just heard from the factory. The new water bottles won't be ready by the end of the month.", ja: "ソフィー、工場から連絡があったんだ。新しい水筒が月末までに間に合わないって。" },
+      { sp: "W", en: "That's a problem. Our advertising campaign is supposed to start on the first.", ja: "それは困ったわね。広告キャンペーンは1日に始まる予定なのよ。" },
+      { sp: "M", en: "Apparently, one of their suppliers ran out of the material for the lids.", ja: "どうやら、仕入れ先の1社がふたの材料を切らしたらしい。" },
+      { sp: "W", en: "Then we'd better postpone the campaign by two weeks. I'll call the ad agency this afternoon.", ja: "それならキャンペーンを2週間延ばしたほうがいいわね。今日の午後、広告代理店に電話するわ。" },
+      { sp: "M", en: "Good. I'll let the sales team know about the new launch date.", ja: "そうだね。営業チームには新しい発売日を伝えておくよ。" }
+    ],
+    questions: [
+      { q: "What product are the speakers discussing?", ja: "2人はどんな製品について話していますか。", choices: ["Water bottles", "Kitchen knives", "Lunch boxes", "Coffee machines"], answer: 0, explain: "最初の発言 the new water bottles。" },
+      { q: "What caused the delay?", ja: "遅れの原因は何ですか。", choices: ["A machine broke down.", "A supplier ran out of material.", "The design was changed.", "Workers went on vacation."], answer: 1, explain: "『仕入れ先がふたの材料を切らした（ran out of）』。" },
+      { q: "What will the woman do this afternoon?", ja: "女性は今日の午後何をしますか。", choices: ["Visit the factory", "Contact an advertising agency", "Meet the sales team", "Order new materials"], answer: 1, explain: "『今日の午後、広告代理店に電話する』。call を contact と言いかえ。営業チームへの連絡は男性。" }
+    ],
+    vocab: [{ w: "be supposed to", m: "〜する予定だ" }, { w: "apparently", m: "どうやら" }, { w: "supplier", m: "仕入れ先・供給業者" }, { w: "run out of", m: "〜を切らす" }, { w: "postpone", m: "延期する" }, { w: "launch", m: "発売・開始" }]
+  },
+  {
+    id: "l06", part: "P3", level: "800", title: "面接の日程調整", scene: "人事担当者と応募者の電話",
+    lines: [
+      { sp: "W", en: "Hello, this is Karen Wu from Apex Engineering. I'm calling about your application for the designer position.", ja: "こんにちは、エイペックス・エンジニアリングのカレン・ウーです。デザイナー職へのご応募の件でお電話しました。" },
+      { sp: "M", en: "Oh, thank you for calling. I'm very interested in the job.", ja: "お電話ありがとうございます。とても興味があります。" },
+      { sp: "W", en: "We'd like to invite you for an interview. Would next Tuesday at ten work for you?", ja: "面接にお越しいただきたいのですが、来週火曜の10時はいかがですか？" },
+      { sp: "M", en: "Unfortunately, I have a dental appointment that morning. Could we do it in the afternoon instead?", ja: "あいにくその朝は歯医者の予約があります。代わりに午後にしていただけますか？" },
+      { sp: "W", en: "Sure, how about two o'clock? Please bring a few samples of your work.", ja: "はい、2時はどうでしょう？作品のサンプルをいくつかお持ちください。" }
+    ],
+    questions: [
+      { q: "Why is the woman calling?", ja: "女性はなぜ電話していますか。", choices: ["To offer the man a job", "To arrange an interview", "To cancel an appointment", "To ask for a reference"], answer: 1, explain: "『面接にお越しいただきたい』＝面接の日程を決めるため。まだ採用（offer）ではない。" },
+      { q: "Why can't the man come on Tuesday morning?", ja: "男性はなぜ火曜の朝に行けないのですか。", choices: ["He has a dental appointment.", "He is working on a project.", "He will be traveling.", "He has another interview."], answer: 0, explain: "『その朝は歯医者の予約がある』。" },
+      { q: "What is the man asked to bring?", ja: "男性は何を持ってくるよう言われていますか。", choices: ["A résumé", "Examples of his work", "Identification", "A letter of recommendation"], answer: 1, explain: "『作品のサンプルを持ってきて』。samples of your work＝examples of his work。" }
+    ],
+    vocab: [{ w: "application", m: "応募" }, { w: "position", m: "職・ポジション" }, { w: "unfortunately", m: "あいにく" }, { w: "dental", m: "歯の" }, { w: "instead", m: "代わりに" }]
+  },
+  {
+    id: "l07", part: "P4", level: "600", title: "空港アナウンス：搭乗口の変更", scene: "空港の構内放送",
+    lines: [
+      { sp: "M", en: "Attention, passengers on Sky Air flight 208 to Vancouver.", ja: "スカイエア208便バンクーバー行きをご利用のお客様にお知らせします。" },
+      { sp: "M", en: "The departure gate has been changed from Gate 12 to Gate 25.", ja: "出発ゲートは12番から25番に変更になりました。" },
+      { sp: "M", en: "Due to bad weather, the flight will now depart at four fifteen, about forty minutes later than scheduled.", ja: "悪天候のため、出発は予定より約40分遅れの4時15分となります。" },
+      { sp: "M", en: "Boarding will begin thirty minutes before departure.", ja: "ご搭乗は出発の30分前に開始します。" },
+      { sp: "M", en: "Passengers who need assistance should speak to a staff member at the gate. Thank you for your patience.", ja: "お手伝いが必要なお客様はゲートの係員にお申し出ください。ご迷惑をおかけします。" }
+    ],
+    questions: [
+      { q: "What is the main purpose of the announcement?", ja: "アナウンスの主な目的は何ですか。", choices: ["To announce a flight cancellation", "To report a gate change and delay", "To introduce a new airline", "To explain baggage rules"], answer: 1, explain: "ゲートの変更と40分の遅れを伝えている。欠航（cancellation）ではない。" },
+      { q: "Why has the flight been delayed?", ja: "なぜ便が遅れているのですか。", choices: ["Because of a technical problem", "Because of bad weather", "Because the crew is late", "Because of heavy traffic"], answer: 1, explain: "Due to bad weather『悪天候のため』。" },
+      { q: "When will boarding begin?", ja: "搭乗はいつ始まりますか。", choices: ["At 3:35", "At 3:45", "At 4:15", "At 4:55"], answer: 1, explain: "出発4時15分の30分前→3時45分。計算が必要な問題。" }
+    ],
+    vocab: [{ w: "passenger", m: "乗客" }, { w: "departure", m: "出発" }, { w: "due to", m: "〜のため" }, { w: "boarding", m: "搭乗" }, { w: "assistance", m: "手助け" }, { w: "patience", m: "忍耐・辛抱" }]
+  },
+  {
+    id: "l08", part: "P4", level: "600", title: "留守電：歯医者の予約確認", scene: "クリニックからの留守番電話メッセージ",
+    lines: [
+      { sp: "W", en: "Hello, this message is for Mr. James Clark. This is Amy from Oakwood Dental Clinic.", ja: "もしもし、ジェームズ・クラーク様へのメッセージです。オークウッド歯科のエイミーです。" },
+      { sp: "W", en: "I'm calling to remind you of your appointment with Dr. Patel on Monday, November 3, at nine A.M.", ja: "11月3日（月）午前9時のパテル先生とのご予約の確認でお電話しました。" },
+      { sp: "W", en: "Please note that our clinic has moved to a new location at 45 Elm Street, right next to the public library.", ja: "当院はエルム通り45番地、市立図書館のすぐ隣に移転しましたのでご注意ください。" },
+      { sp: "W", en: "Also, please arrive ten minutes early to fill out a new patient form.", ja: "また、新しい問診票にご記入いただくため、10分早くお越しください。" },
+      { sp: "W", en: "If you need to change your appointment, call us at 555-0182. Thank you.", ja: "予約の変更が必要な場合は555-0182までお電話ください。よろしくお願いします。" }
+    ],
+    questions: [
+      { q: "Why is the speaker calling?", ja: "話し手はなぜ電話していますか。", choices: ["To cancel an appointment", "To remind a patient of an appointment", "To ask for a payment", "To introduce a new doctor"], answer: 1, explain: "I'm calling to remind you of your appointment『予約の確認（念押し）で』。" },
+      { q: "What has recently changed?", ja: "最近何が変わりましたか。", choices: ["The clinic's location", "The clinic's phone number", "The doctor's name", "The opening hours"], answer: 0, explain: "『新しい場所に移転した』。" },
+      { q: "Why should the listener arrive early?", ja: "聞き手はなぜ早めに来るべきですか。", choices: ["To find parking", "To complete a form", "To pick up a prescription", "To meet the doctor's assistant"], answer: 1, explain: "『問診票に記入するため10分早く』。fill out を complete と言いかえ。" }
+    ],
+    vocab: [{ w: "remind", m: "思い出させる・念押しする" }, { w: "location", m: "場所" }, { w: "next to", m: "〜の隣に" }, { w: "fill out", m: "記入する" }, { w: "form", m: "用紙" }]
+  },
+  {
+    id: "l09", part: "P4", level: "800", title: "ラジオ：ビジネスニュース", scene: "地元ラジオのニュース",
+    lines: [
+      { sp: "M", en: "In local business news, the supermarket chain FreshMart announced today that it will open three new stores in the Greenville area next spring.", ja: "地元経済のニュースです。スーパーマーケットチェーンのフレッシュマートは今日、来春グリーンビル地区に3店舗を新たに開くと発表しました。" },
+      { sp: "M", en: "The new stores will feature self-checkout machines and a large section of organic products.", ja: "新店舗にはセルフレジと、オーガニック製品の大きな売り場が設けられます。" },
+      { sp: "M", en: "The company says the expansion will create about two hundred jobs.", ja: "同社によると、この出店で約200人の雇用が生まれるということです。" },
+      { sp: "M", en: "FreshMart will hold a job fair at the Greenville Community Center on Saturday, January 18.", ja: "フレッシュマートは1月18日（土）にグリーンビル公民館で就職説明会を開きます。" },
+      { sp: "M", en: "Now, let's turn to Linda Gomez for the weather forecast.", ja: "では、リンダ・ゴメスさんの天気予報です。" }
+    ],
+    questions: [
+      { q: "What is the news report mainly about?", ja: "ニュースは主に何についてですか。", choices: ["A store closing", "A company's expansion", "A change in food prices", "A new community center"], answer: 1, explain: "3店舗を新たに開く＝事業拡大（expansion）。" },
+      { q: "What will happen on January 18?", ja: "1月18日に何がありますか。", choices: ["A store will open.", "A job fair will be held.", "Prices will be reduced.", "A new product will be introduced."], answer: 1, explain: "『1月18日に就職説明会（job fair）』。店舗の開店は来春。" },
+      { q: "What will the listeners most likely hear next?", ja: "聞き手は次に何を聞くと考えられますか。", choices: ["A traffic report", "An advertisement", "A weather forecast", "An interview"], answer: 2, explain: "最後『リンダ・ゴメスさんの天気予報です』。次に何が来るかは最後の1文で決まる。" }
+    ],
+    vocab: [{ w: "chain", m: "チェーン店" }, { w: "feature", m: "〜を備える・特徴とする" }, { w: "organic", m: "有機の" }, { w: "expansion", m: "拡大" }, { w: "job fair", m: "就職説明会" }, { w: "forecast", m: "予報" }]
+  },
+  {
+    id: "l10", part: "P4", level: "800", title: "工場見学のガイド", scene: "工場見学ツアーのはじめのあいさつ",
+    lines: [
+      { sp: "W", en: "Good morning, everyone, and welcome to the Morton Chocolate Factory. My name is Rachel, and I'll be your guide today.", ja: "皆さん、おはようございます。モートン・チョコレート工場へようこそ。ガイドのレイチェルです。" },
+      { sp: "W", en: "Our tour will last about one hour.", ja: "ツアーは約1時間です。" },
+      { sp: "W", en: "First, we'll watch a short video about the history of the company, which was founded in 1952.", ja: "まず、1952年に創業した当社の歴史についての短いビデオを見ます。" },
+      { sp: "W", en: "After that, you'll see how our chocolate is made on the production floor.", ja: "その後、製造フロアでチョコレートの作り方をご覧いただきます。" },
+      { sp: "W", en: "For safety reasons, please do not touch any of the machines, and keep your hair net on at all times.", ja: "安全のため、機械には触れず、ヘアネットは常に着けたままにしてください。" },
+      { sp: "W", en: "At the end of the tour, everyone will receive a free box of chocolates at the gift shop.", ja: "ツアーの最後に、ギフトショップで全員にチョコレートを1箱無料で差し上げます。" }
+    ],
+    questions: [
+      { q: "Who is the speaker?", ja: "話し手は誰ですか。", choices: ["A factory worker", "A tour guide", "A shop owner", "A video producer"], answer: 1, explain: "I'll be your guide today『今日のガイドです』。" },
+      { q: "What will the listeners do first?", ja: "聞き手は最初に何をしますか。", choices: ["Visit the gift shop", "Watch a video", "Put on hair nets", "Taste chocolate"], answer: 1, explain: "First, we'll watch a short video『まずビデオを見る』。" },
+      { q: "What will the listeners receive at the end of the tour?", ja: "ツアーの最後に何をもらえますか。", choices: ["A discount coupon", "A history book", "A free gift", "A photo"], answer: 2, explain: "『チョコレートを1箱無料で』＝a free gift と言いかえ。" }
+    ],
+    vocab: [{ w: "last", m: "続く" }, { w: "found", m: "創立する（founded＝創立された）" }, { w: "production", m: "生産・製造" }, { w: "for safety reasons", m: "安全上の理由で" }, { w: "at all times", m: "常に" }]
+  }
+];
+
 /* ==================== 4. DEFAULT_DATA + save()/load() ==================== */
 const STORAGE_KEY = 'yuliaToeicV1';
 const LEGACY_STORAGE_KEY = 'yuriaToeicV1'; // 旧スペル(Yuria)時代のキー。移行用に読み取りのみ残す
@@ -971,6 +1447,8 @@ const DEFAULT_DATA = {
   progress: {
     vocab: { wrongCounts: {}, seenCounts: {}, quizHistory: [], streaks: {} }, // streaks=その単語に何回続けて正解しているか
     grammar: { unitStatus: {}, wrongQuestions: {} },
+    reading: { sets: {} },   // 精読 { setId: { bestScore, attempts, lastDate } }
+    listening: { sets: {} }, // シャドーイング(同じ形)
     dailyLog: {},
     milestoneState: { streakStartDate: null, celebrated: [] },
     // levelはxpから毎回計算する(保存しない)ので、xpだけが正。
@@ -998,6 +1476,8 @@ function mergeWithDefaults(parsed) {
   merged.progress = {
     vocab: Object.assign({}, base.progress.vocab, parsed.progress && parsed.progress.vocab),
     grammar: Object.assign({}, base.progress.grammar, parsed.progress && parsed.progress.grammar),
+    reading: Object.assign({}, base.progress.reading, parsed.progress && parsed.progress.reading),
+    listening: Object.assign({}, base.progress.listening, parsed.progress && parsed.progress.listening),
     dailyLog: Object.assign({}, base.progress.dailyLog, parsed.progress && parsed.progress.dailyLog),
     milestoneState: Object.assign({}, base.progress.milestoneState, parsed.progress && parsed.progress.milestoneState),
     game: Object.assign({}, base.progress.game, parsed.progress && parsed.progress.game),
@@ -1207,6 +1687,16 @@ function buildDayBlocks(moduleOrder, minutesBudget, config, data) {
     } else if (modId === 'vocabulary') {
       block.route = mod.route;
       block.subLabel = `語彙${config.menuRules.vocabQuestionCountPerBlock}問`;
+    } else if (modId === 'closeReading') {
+      const set = pickNextReadingSet(data.progress);
+      block.route = `#/reading/${set.id}`;
+      block.subLabel = set.title;
+      block.method = mod.method;
+    } else if (modId === 'audioPerception') {
+      const set = pickNextListeningSet(data.progress);
+      block.route = `#/listening/${set.id}`;
+      block.subLabel = set.title;
+      block.method = mod.method;
     } else if (mod.contentType === 'methodOnly') {
       block.method = mod.method;
     }
@@ -1501,6 +1991,8 @@ function recordDailyActivity(data, patch, dateKey) {
   if (patch.vocabQuestionsAnswered) entry.vocabQuestionsAnswered += patch.vocabQuestionsAnswered;
   if (patch.vocabQuizzesCompleted) entry.vocabQuizzesCompleted += patch.vocabQuizzesCompleted;
   if (patch.grammarQuestionsAnswered) entry.grammarQuestionsAnswered += patch.grammarQuestionsAnswered;
+  if (patch.readingSetsCompleted) entry.readingSetsCompleted = (entry.readingSetsCompleted || 0) + patch.readingSetsCompleted;
+  if (patch.listeningSetsCompleted) entry.listeningSetsCompleted = (entry.listeningSetsCompleted || 0) + patch.listeningSetsCompleted;
   if (patch.grammarUnitsCompleted) {
     patch.grammarUnitsCompleted.forEach((id) => { if (!entry.grammarUnitsCompleted.includes(id)) entry.grammarUnitsCompleted.push(id); });
   }
@@ -1930,7 +2422,7 @@ function advanceMissions(event, value) {
   }
 }
 
-// 1問回答するたびに呼ぶ。kind: 'vocab' | 'grammar'
+// 1問回答するたびに呼ぶ。kind: 'vocab' | 'grammar' | 'reading' | 'listening'
 function onAnswer(session, isCorrect, kind) {
   const cfg = CONFIG.game;
   const g = DATA.progress.game;
@@ -1945,7 +2437,8 @@ function onAnswer(session, isCorrect, kind) {
   g.bestCombo = Math.max(g.bestCombo, session.combo);
   if (isCorrect && cfg.confettiCombos.includes(session.combo)) APP_STATE.confetti = true;
   addXp(gained);
-  advanceMissions(kind === 'vocab' ? 'vocabAnswer' : 'grammarAnswer', 1);
+  const answerEvent = { vocab: 'vocabAnswer', grammar: 'grammarAnswer' }[kind];
+  if (answerEvent) advanceMissions(answerEvent, 1);
   if (isCorrect) advanceMissions('correct', 1);
   if (session.mode === 'review') advanceMissions('reviewAnswer', 1);
   if (session.combo > 0) advanceMissions('combo', session.combo);
@@ -1958,6 +2451,8 @@ function onSessionComplete(session, kind) {
   if (kind === 'grammar' && session.mode === 'play') { care.play++; advanceMissions('playDone', 1); }
   if (kind === 'grammar' && session.mode === 'unit') advanceMissions('grammarUnitDone', 1);
   if (kind === 'pet') { care.pet++; advanceMissions('petDone', 1); }
+  if (kind === 'reading') advanceMissions('readingDone', 1);
+  if (kind === 'listening') advanceMissions('listeningDone', 1);
   updateJourney();
 }
 
@@ -2019,7 +2514,7 @@ function speakWord(text) {
   if (!SPEECH_OK || !text) return;
   try {
     const synth = window.speechSynthesis;
-    synth.cancel(); // 前の読み上げが残っていたら止める
+    stopSpeech(); // 前の読み上げ(連続再生も)が残っていたら止める
     const lang = DATA.settings.speakAccent || 'en-US';
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
@@ -2289,6 +2784,193 @@ function updateSyncBadge() {
   el.classList.toggle('warn', SYNC.state === 'error' || SYNC.state === 'conflict');
 }
 
+/* ==================== 9.8 精読・シャドーイング ==================== */
+// 精読(READING_SETS)とシャドーイング(LISTENING_SETS)の進み具合・セッション・音声の連続再生・録音。
+
+// 次にやるセット：まだやっていないものを順番に → 全部やったら回数が少なく、前回が古いもの
+function pickNextSet(sets, progressSets) {
+  const notDone = sets.find((s) => !progressSets[s.id]);
+  if (notDone) return notDone;
+  return sets.slice().sort((a, b) => {
+    const pa = progressSets[a.id], pb = progressSets[b.id];
+    return (pa.attempts - pb.attempts) || String(pa.lastDate).localeCompare(String(pb.lastDate));
+  })[0];
+}
+function pickNextReadingSet(progress) { return pickNextSet(READING_SETS, progress.reading.sets); }
+function pickNextListeningSet(progress) { return pickNextSet(LISTENING_SETS, progress.listening.sets); }
+function countDoneSets(progressSets) { return Object.keys(progressSets).length; }
+
+// 選択肢の並びを毎回入れ替える(正解の位置で覚えてしまわないように)。perm[表示順]=元の番号
+function makeChoicePerms(questions) { return questions.map(() => shuffle([0, 1, 2, 3])); }
+
+function startReadingSession(setId) {
+  const set = READING_SETS.find((s) => s.id === setId);
+  if (!set) return null;
+  APP_STATE.readingSession = {
+    mode: 'reading', setId, phase: 'solve', perms: makeChoicePerms(set.questions),
+    answers: set.questions.map(() => null), open: {}, correct: 0, total: set.questions.length, xpGained: 0, combo: 0,
+  };
+  return APP_STATE.readingSession;
+}
+
+function startListeningSession(setId) {
+  const set = LISTENING_SETS.find((s) => s.id === setId);
+  if (!set) return null;
+  stopSpeech();
+  APP_STATE.listeningSession = {
+    mode: 'listening', setId, phase: 'listen', perms: makeChoicePerms(set.questions),
+    answers: set.questions.map(() => null), correct: 0, total: set.questions.length, xpGained: 0, combo: 0,
+    lineIndex: 0, speed: 1, hideScript: false, recordings: {}, recording: false, recError: null,
+  };
+  return APP_STATE.listeningSession;
+}
+
+// 設問に答える(精読・シャドーイング共通)。choice=元の選択肢番号
+function answerDeepQuestion(session, set, qIndex, choice, kind) {
+  if (session.answers[qIndex] != null) return;
+  session.answers[qIndex] = choice;
+  const isCorrect = choice === set.questions[qIndex].answer;
+  if (isCorrect) session.correct++;
+  onAnswer(session, isCorrect, kind);
+  session.lastAnswered = qIndex;
+  save(DATA);
+}
+
+// セットを終えたときの記録(進み具合・カレンダー・ミッション・XP)
+function completeDeepSession(session, kind) {
+  if (session.phase === 'done') return;
+  const progressSets = kind === 'reading' ? DATA.progress.reading.sets : DATA.progress.listening.sets;
+  const prev = progressSets[session.setId] || { bestScore: 0, attempts: 0, lastDate: null };
+  const score = session.total ? session.correct / session.total : 0;
+  progressSets[session.setId] = { bestScore: Math.max(prev.bestScore, score), attempts: prev.attempts + 1, lastDate: getTodayKey() };
+  recordDailyActivity(DATA, kind === 'reading' ? { readingSetsCompleted: 1 } : { listeningSetsCompleted: 1 });
+  session.xpGained += CONFIG.game.deepStudyXp;
+  addXp(CONFIG.game.deepStudyXp);
+  onSessionComplete(session, kind);
+  checkStreakCelebration();
+  session.phase = 'done';
+  save(DATA);
+}
+
+// --- 音声の連続再生(スクリプトを1行ずつ読む。話し手ごとに声を変える) ---
+let speechToken = 0;
+let speechHold = null; // 再生中の発話を参照しておく(参照が切れると途中で止まるブラウザがあるため)
+function stopSpeech() {
+  speechToken++;
+  if (SPEECH_OK) { try { window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ } }
+  document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
+}
+// 声の名前から男女を推定(Web Speech APIには性別の情報がないため)。見つからなければ声の高さで区別する
+const FEMALE_VOICE_RE = /female|samantha|karen|moira|tessa|serena|victoria|allison|ava|susan|zira|fiona|kate|salli|joanna|kendra|kimberly|martha|catherine|nicky|shelley|sandy|flo|libby|sonia|jenny|aria|emma/i;
+const MALE_VOICE_RE = /\bmale|daniel|alex|fred|aaron|arthur|oliver|rishi|david|mark|george|james|gordon|reed|eddy|ralph|guy|ryan|thomas|tom\b/i;
+function makeUtterance(text, opts) {
+  const o = opts || {};
+  const lang = DATA.settings.speakAccent || 'en-US';
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = o.rate || 0.9;
+  let voice = pickSpeechVoice(lang);
+  if (o.sp) {
+    const norm = (v) => v.lang.replace('_', '-').toLowerCase();
+    const exact = speechVoices.filter((v) => norm(v) === lang.toLowerCase());
+    const pool = exact.length ? exact : speechVoices.filter((v) => norm(v).startsWith('en'));
+    const isFemale = (v) => FEMALE_VOICE_RE.test(v.name);
+    const isMale = (v) => !isFemale(v) && MALE_VOICE_RE.test(v.name);
+    const match = pool.find(o.sp === 'W' ? isFemale : isMale);
+    if (match) voice = match;
+    else u.pitch = o.sp === 'W' ? 1.25 : 0.8; // 合う声がなければ高さで男女を表す
+  }
+  if (voice) u.voice = voice;
+  return u;
+}
+// items: [{ text, sp, el(ハイライトするDOMのセレクタ) }]
+function speakSequence(items, opts) {
+  if (!SPEECH_OK || !items.length) return;
+  const o = opts || {};
+  stopSpeech();
+  const token = speechToken;
+  let i = 0;
+  const next = () => {
+    if (token !== speechToken) return;
+    document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
+    if (i >= items.length) { if (o.onDone) o.onDone(); return; }
+    const it = items[i++];
+    const u = makeUtterance(it.text, { rate: o.rate, sp: it.sp });
+    if (it.el) { const el = document.querySelector(it.el); if (el) el.classList.add('speaking'); }
+    u.onend = () => setTimeout(next, o.gap == null ? 300 : o.gap);
+    u.onerror = u.onend;
+    speechHold = u;
+    window.speechSynthesis.speak(u);
+  };
+  next();
+}
+
+// --- シャドーイングの録音(録音は端末のメモリ内だけ。保存も送信もしない) ---
+const REC = { recorder: null, stream: null, chunks: [], timer: null };
+function recSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+async function startShadowRecording() {
+  const s = APP_STATE.listeningSession;
+  const set = s && LISTENING_SETS.find((x) => x.id === s.setId);
+  if (!set || s.recording) return;
+  const lineIdx = s.lineIndex;
+  const line = set.lines[lineIdx];
+  try {
+    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    s.recError = 'マイクが使えませんでした。ブラウザの設定でマイクを「許可」にしてください。';
+    render();
+    return;
+  }
+  const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+  const mime = types.find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+  try {
+    REC.recorder = new MediaRecorder(REC.stream, mime ? { mimeType: mime } : undefined);
+  } catch (e) {
+    REC.stream.getTracks().forEach((t) => t.stop());
+    s.recError = 'この端末では録音できませんでした。';
+    render();
+    return;
+  }
+  REC.chunks = [];
+  REC.recorder.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
+  REC.recorder.onstop = () => {
+    const blob = new Blob(REC.chunks, { type: (REC.recorder && REC.recorder.mimeType) || mime || 'audio/mp4' });
+    if (s.recordings[lineIdx]) URL.revokeObjectURL(s.recordings[lineIdx]);
+    s.recordings[lineIdx] = URL.createObjectURL(blob);
+    if (REC.stream) REC.stream.getTracks().forEach((t) => t.stop()); // マイクを使用中の表示を消す
+    REC.stream = null;
+    s.recording = false;
+    if (APP_STATE.listeningSession === s && location.hash.startsWith('#/listening/')) render();
+  };
+  REC.recorder.start();
+  s.recording = true;
+  s.recError = null;
+  render();
+  // お手本を流しながら録音し、お手本が終わって1.5秒たったら自動で止める
+  speakSequence([{ text: line.en, sp: line.sp, el: '.shadow-line' }], {
+    rate: s.speed,
+    onDone: () => { REC.timer = setTimeout(stopShadowRecording, 1500); },
+  });
+}
+function stopShadowRecording() {
+  clearTimeout(REC.timer);
+  if (REC.recorder && REC.recorder.state !== 'inactive') REC.recorder.stop();
+  else if (REC.stream) { REC.stream.getTracks().forEach((t) => t.stop()); REC.stream = null; }
+}
+let recAudio = null;
+function playRecording(url, onDone) {
+  if (!url) return;
+  if (recAudio) recAudio.pause();
+  recAudio = new Audio(url);
+  recAudio.onended = () => { if (onDone) onDone(); };
+  recAudio.play().catch(() => {});
+}
+
+function scrollToTop() {
+  const scroller = document.getElementById('scroller');
+  if (scroller) scroller.scrollTop = 0;
+}
+
 /* ==================== 10. ルーター ==================== */
 function parseRoute(hash) {
   const path = (hash || '#/input').slice(1);
@@ -2315,7 +2997,9 @@ function render() {
   renderRoute(app, root, a, b);
   renderBottomNav(app, root);
   // クイズ中はレベルアップ等の全画面カードを出さず、結果画面・ホームで見せる(回答の邪魔をしない)
-  const inQuiz = (root === 'vocab' && a === 'quiz') || (root === 'grammar' && b === 'quiz') || (root === 'pet' && !a) || (root === 'test' && !a);
+  const inDeep = (root === 'reading' && a && APP_STATE.readingSession && APP_STATE.readingSession.phase !== 'done')
+    || (root === 'listening' && a && APP_STATE.listeningSession && APP_STATE.listeningSession.phase !== 'done');
+  const inQuiz = (root === 'vocab' && a === 'quiz') || (root === 'grammar' && b === 'quiz') || (root === 'pet' && !a) || (root === 'test' && !a) || inDeep;
   renderGameEffects(app, inQuiz);
 }
 
@@ -2351,6 +3035,8 @@ function renderRoute(app, root, a, b) {
     if (a === 'quiz') return renderVocabQuiz(app);
     if (a === 'result') return renderVocabResult(app);
   }
+  if (root === 'reading') return a ? renderReadingSet(app, a) : renderDeepList(app, 'reading');
+  if (root === 'listening') return a ? renderListeningSet(app, a) : renderDeepList(app, 'listening');
   if (root === 'pet') {
     if (a === 'result') return renderPetResult(app);
     return renderPetSession(app);
@@ -2970,6 +3656,8 @@ function renderHome(app) {
     <div class="study-grid">
       <a class="study-tile vocab" href="#/vocab"><span class="st-icon">🔤</span><span class="st-body"><span class="st-label">語彙をやる</span><span class="st-sub">カード・クイズ</span></span></a>
       <a class="study-tile grammar" href="#/grammar"><span class="st-icon">📐</span><span class="st-body"><span class="st-label">文法をやる</span><span class="st-sub">解説・4択</span></span></a>
+      <a class="study-tile reading" href="#/reading"><span class="st-icon">🔍</span><span class="st-body"><span class="st-label">精読</span><span class="st-sub">Part7・${countDoneSets(DATA.progress.reading.sets)}/${READING_SETS.length}本</span></span></a>
+      <a class="study-tile listening" href="#/listening"><span class="st-icon">🎧</span><span class="st-body"><span class="st-label">シャドーイング</span><span class="st-sub">Part3・4・${countDoneSets(DATA.progress.listening.sets)}/${LISTENING_SETS.length}本</span></span></a>
     </div>
     ${testDue ? `
       <div class="card test-invite">
@@ -3007,6 +3695,287 @@ function renderHome(app) {
           <p class="muted">この調子でがんばりましょう</p>
         </div>
       </div>` : ''}
+  `;
+}
+
+// ===== 精読・シャドーイング =====
+const PART_LABEL = { P3: 'Part3 会話', P4: 'Part4 説明文', P7A: 'Part7 1つの文書', P7B: 'Part7 複数の文書' };
+
+// 一覧画面(精読・シャドーイング共通)
+function renderDeepList(app, kind) {
+  const isReading = kind === 'reading';
+  const sets = isReading ? READING_SETS : LISTENING_SETS;
+  const progressSets = isReading ? DATA.progress.reading.sets : DATA.progress.listening.sets;
+  const done = countDoneSets(progressSets);
+  const next = isReading ? pickNextReadingSet(DATA.progress) : pickNextListeningSet(DATA.progress);
+  const line = done === 0 ? (isReading ? '1文ずつ、ていねいに読もう' : 'まずは聞いて、まねしてみよう')
+    : done >= sets.length ? 'ぜんぶやったね！2周目でもっと強くなるにゃ' : `${done}本クリア！つぎもいこう`;
+  const rows = sets.map((s, i) => {
+    const p = progressSets[s.id];
+    const isNext = s.id === next.id;
+    return `<a class="set-row${isNext ? ' next' : ''}" href="#/${kind}/${s.id}">
+      <span class="set-num">${p ? '🐾' : i + 1}</span>
+      <span class="set-body">
+        <span class="set-title">${s.title}${isNext ? ' <span class="badge next">つぎはここ！</span>' : ''}</span>
+        <span class="muted">${PART_LABEL[s.part]}・${s.level}レベル${p ? `・最高 ${pct(p.bestScore)}（${p.attempts}回）` : ''}</span>
+      </span>
+      <span class="jn-arrow">›</span>
+    </a>`;
+  }).join('');
+  const method = CONFIG.modules[isReading ? 'closeReading' : 'audioPerception'].method;
+  app.innerHTML = `
+    ${pageHeroHtml(kind, isReading ? '🔍 精読' : '🎧 シャドーイング', line)}
+    <div class="card">
+      <div class="rank-row" style="padding-top:0;"><strong>クリアした数</strong><span>${done} / ${sets.length}</span></div>
+      ${meterHtml(done / sets.length, 'green')}
+      <details style="margin-top:10px;"><summary>${isReading ? '精読' : 'シャドーイング'}のすすめ方</summary>
+        <ol>${method.steps.map((st) => `<li>${st}</li>`).join('')}</ol>
+        <p class="muted">${method.tip}</p>
+      </details>
+    </div>
+    <div class="card set-list">${rows}</div>
+    <div class="actionbar"><a class="btn secondary" href="#/home">ホームに戻る</a></div>
+  `;
+}
+
+// 設問カード(精読・シャドーイング共通)。答えると正誤と解説が出る
+function deepQuestionsHtml(set, session, actionName) {
+  return set.questions.map((q, qi) => {
+    const ans = session.answers[qi];
+    const answered = ans != null;
+    const choices = session.perms[qi].map((ci, di) => {
+      let cls = 'choice-btn';
+      if (answered) {
+        if (ci === q.answer) cls += ' correct';
+        else if (ci === ans) cls += ' incorrect';
+      }
+      return `<button class="${cls}" data-action="${actionName}" data-q="${qi}" data-c="${ci}" ${answered ? 'disabled' : ''}>
+        <span class="choice-letter">${'ABCD'[di]}</span>${q.choices[ci]}</button>`;
+    }).join('');
+    return `<div class="card q-card" id="q-${qi}">
+      <p class="q-text"><strong>Q${qi + 1}.</strong> ${q.q}</p>
+      ${answered ? `<p class="muted q-ja">${q.ja}</p>` : ''}
+      ${choices}
+      ${answered ? `<div class="explain ${ans === q.answer ? 'ok' : 'ng'}">
+        <strong>${ans === q.answer ? '⭕ 正解！' : '❌ ざんねん'}</strong>${session.lastAnswered === qi && session.lastXp ? ` <span class="muted">+${session.lastXp} XP</span>` : ''}
+        <p>${q.explain}</p></div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function deepVocabHtml(vocab) {
+  return `<div class="card">
+    <h2>📝 この文の単語</h2>
+    ${vocab.map((v) => `<div class="rank-row"><span><strong>${v.w}</strong>${speakBtnHtml(v.w, true)}</span><span class="muted">${v.m}</span></div>`).join('')}
+  </div>`;
+}
+
+function deepResultHtml(session, kind, set) {
+  const isReading = kind === 'reading';
+  const next = isReading ? pickNextReadingSet(DATA.progress) : pickNextListeningSet(DATA.progress);
+  return `
+    <div class="card center">
+      <p style="font-size:2rem; font-weight:800; margin:0;">${session.correct} / ${session.total}</p>
+      <p class="muted" style="margin:4px 0 0;">「${set.title}」${isReading ? '精読' : 'シャドーイング'}おわり！ +${CONFIG.game.deepStudyXp} XP ボーナス</p>
+    </div>
+    ${gameResultCardHtml(session)}
+    <div class="actionbar">
+      ${next.id !== set.id ? `<a class="btn" href="#/${kind}/${next.id}">つぎへ：${next.title}</a>` : ''}
+      <button class="btn secondary" data-action="${isReading ? 'restartReading' : 'restartListening'}">もう1回やる</button>
+      <a class="btn secondary" href="#/${kind}">一覧に戻る</a>
+    </div>`;
+}
+
+function renderReadingSet(app, setId) {
+  const set = READING_SETS.find((s) => s.id === setId);
+  if (!set) { location.hash = '#/reading'; return; }
+  let session = APP_STATE.readingSession;
+  if (!session || session.setId !== setId) session = startReadingSession(setId);
+  const head = `<p class="set-head"><span class="badge rank">${PART_LABEL[set.part]}</span><span class="badge rank">${set.level}レベル</span></p>
+    <h1 style="margin-top:0;">${set.title}</h1>`;
+
+  if (session.phase === 'done') {
+    app.innerHTML = `${pageHeroHtml('reading', '🔍 精読', 'よく読めたね！')}${head}${deepResultHtml(session, 'reading', set)}`;
+    return;
+  }
+
+  const allAnswered = session.answers.every((a) => a != null);
+  const evidence = new Set();
+  set.questions.forEach((q) => q.evidence.forEach(([d, i]) => evidence.add(`${d}-${i}`)));
+
+  if (session.phase === 'solve') {
+    const docs = set.docs.map((doc) => `<div class="card doc-card">
+      <span class="doc-type">${doc.type}</span>
+      ${doc.meta.length ? `<div class="doc-meta">${doc.meta.map((m) => `<div>${m}</div>`).join('')}</div>` : ''}
+      <p class="doc-text">${doc.sentences.map((s) => s.en).join(' ')}</p>
+    </div>`).join('');
+    app.innerHTML = `
+      ${pageHeroHtml('reading', '🔍 精読', '① まずは辞書なしで解いてみよう')}
+      ${head}
+      ${docs}
+      <h2 class="section-title">設問（${set.questions.length}問）</h2>
+      ${deepQuestionsHtml(set, session, 'answerReading')}
+      ${allAnswered
+        ? `<div class="actionbar"><button class="btn" data-action="readingStudy">② 精読へすすむ（和訳・文の骨組み）</button></div>`
+        : '<p class="center muted">ぜんぶ答えると、精読（1文ずつの和訳と解説）にすすめます</p>'}
+      <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitReading">✕ 途中でやめる</button></p>
+    `;
+    return;
+  }
+
+  // phase === 'study'：1文ずつタップすると和訳・骨組みが開く。根拠の文には色がつく
+  const docs = set.docs.map((doc, d) => `<div class="card doc-card">
+    <span class="doc-type">${doc.type}</span>
+    ${doc.meta.length ? `<div class="doc-meta">${doc.meta.map((m) => `<div>${m}</div>`).join('')}</div>` : ''}
+    ${doc.sentences.map((s, i) => {
+      const key = `${d}-${i}`;
+      const open = session.open[key];
+      return `<div class="sent${evidence.has(key) ? ' evidence' : ''}${open ? ' open' : ''}" data-action="toggleSentence" data-key="${key}" id="sent-${key}">
+        <span class="sent-en">${s.en}</span>
+        ${open ? `<div class="sent-detail">
+          <div class="sent-ja">${s.ja}</div>
+          ${s.note ? `<div class="sent-note">🧩 ${s.note}</div>` : ''}
+          <div>${speakBtnHtml(s.en, true)}</div>
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+  </div>`).join('');
+  app.innerHTML = `
+    ${pageHeroHtml('reading', '🔍 精読', '② 1文ずつタップして確かめよう')}
+    ${head}
+    <div class="card hint-card">
+      <p style="margin:0;">文をタップすると<strong>和訳</strong>と<strong>文の骨組み</strong>（S=主語・V=動詞・O=目的語）が出ます。<span class="ev-sample">黄色の文</span>は設問の答えの根拠です。</p>
+      <div class="row-flex" style="margin-top:10px;">
+        <button class="btn small secondary" data-action="openAllSentences" data-open="1">ぜんぶ開く</button>
+        <button class="btn small secondary" data-action="openAllSentences" data-open="0">ぜんぶ閉じる</button>
+      </div>
+    </div>
+    ${docs}
+    <details class="card"><summary>設問と解説をもう一度見る（${session.correct}/${session.total}問正解）</summary>
+      ${deepQuestionsHtml(set, session, 'answerReading')}
+    </details>
+    ${deepVocabHtml(set.vocab)}
+    <div class="actionbar"><button class="btn" data-action="completeReading">✅ 精読おわり（+${CONFIG.game.deepStudyXp} XP）</button></div>
+    <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitReading">✕ 途中でやめる</button></p>
+  `;
+}
+
+const SPEAKER_ICON = { M: '👨', W: '👩' };
+function renderListeningSet(app, setId) {
+  const set = LISTENING_SETS.find((s) => s.id === setId);
+  if (!set) { location.hash = '#/listening'; return; }
+  let session = APP_STATE.listeningSession;
+  if (!session || session.setId !== setId) session = startListeningSession(setId);
+  const head = `<p class="set-head"><span class="badge rank">${PART_LABEL[set.part]}</span><span class="badge rank">${set.level}レベル</span></p>
+    <h1 style="margin-top:0;">${set.title}</h1>`;
+  const speedHtml = `<div class="speed-row"><span class="muted">速さ</span><div class="segmented">
+    ${[0.8, 1, 1.2].map((r) => `<button class="${session.speed === r ? 'active' : ''}" data-action="setShadowSpeed" data-rate="${r}">${r === 1 ? 'ふつう' : r + '倍'}</button>`).join('')}
+  </div></div>`;
+  const noSpeech = SPEECH_OK ? '' : '<p class="muted">⚠️ この端末は読み上げに対応していないため、音声が流れません。</p>';
+
+  if (session.phase === 'done') {
+    app.innerHTML = `${pageHeroHtml('listening', '🎧 シャドーイング', 'いい声だったにゃ！')}${head}${deepResultHtml(session, 'listening', set)}`;
+    return;
+  }
+
+  if (session.phase === 'listen') {
+    const allAnswered = session.answers.every((a) => a != null);
+    app.innerHTML = `
+      ${pageHeroHtml('listening', '🎧 シャドーイング', '① スクリプトを見ないで聞いてみよう')}
+      ${head}
+      <div class="card">
+        <p class="muted" style="margin-top:0;">🎬 場面：${set.scene}（本番は1回だけ。まずは1回で解いてみよう）</p>
+        ${noSpeech}
+        ${speedHtml}
+        <div class="row-flex">
+          <button class="btn" data-action="playAllLines">▶ 音声を流す</button>
+          <button class="btn secondary" data-action="stopAudio">■ 止める</button>
+        </div>
+      </div>
+      <h2 class="section-title">設問（${set.questions.length}問）</h2>
+      ${deepQuestionsHtml(set, session, 'answerListening')}
+      ${allAnswered
+        ? `<div class="actionbar"><button class="btn" data-action="listeningPhase" data-phase="check">② スクリプトで確認する</button></div>`
+        : '<p class="center muted">ぜんぶ答えると、スクリプトと和訳が見られます</p>'}
+      <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitListening">✕ 途中でやめる</button></p>
+    `;
+    return;
+  }
+
+  if (session.phase === 'check') {
+    const lines = set.lines.map((l, i) => `<div class="line-row" id="line-${i}">
+      <span class="line-sp">${SPEAKER_ICON[l.sp]}</span>
+      <div class="line-body"><div class="line-en">${l.en}</div><div class="muted line-ja">${l.ja}</div></div>
+      <button class="speak-btn inline" data-action="speakLine" data-i="${i}" aria-label="この行を聞く">🔊</button>
+    </div>`).join('');
+    app.innerHTML = `
+      ${pageHeroHtml('listening', '🎧 シャドーイング', '② 意味を確かめよう（精聴）')}
+      ${head}
+      <div class="card">
+        <p class="muted" style="margin-top:0;">意味がわからない音をまねしても効果がうすいので、ここで<strong>全部の意味</strong>を確認しよう。聞き取れなかった行は🔊で何度でも。</p>
+        ${speedHtml}
+        <div class="row-flex">
+          <button class="btn secondary" data-action="playAllLines">▶ 全体を流す</button>
+          <button class="btn secondary" data-action="stopAudio">■ 止める</button>
+        </div>
+      </div>
+      <div class="card">${lines}</div>
+      <details class="card"><summary>設問と解説をもう一度見る（${session.correct}/${session.total}問正解）</summary>
+        ${deepQuestionsHtml(set, session, 'answerListening')}
+      </details>
+      ${deepVocabHtml(set.vocab)}
+      <div class="actionbar"><button class="btn" data-action="listeningPhase" data-phase="shadow">③ シャドーイングへ</button></div>
+      <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitListening">✕ 途中でやめる</button></p>
+    `;
+    return;
+  }
+
+  // phase === 'shadow'
+  const idx = session.lineIndex;
+  const line = set.lines[idx];
+  const recUrl = session.recordings[idx];
+  const canRec = recSupported();
+  app.innerHTML = `
+    ${pageHeroHtml('listening', '🎧 シャドーイング', session.hideScript ? '④ 見ないで言えるかな？' : '③ 聞いたすぐあとを追いかけて言おう')}
+    ${head}
+    <div class="card">
+      ${speedHtml}
+      <label class="toggle-row"><input type="checkbox" data-action="toggleHideScript" ${session.hideScript ? 'checked' : ''}> スクリプトを隠す（仕上げ）</label>
+    </div>
+    <div class="card shadow-card">
+      <div class="shadow-nav">
+        <button class="day-nav-arrow" data-action="shiftShadowLine" data-delta="-1" ${idx === 0 ? 'disabled' : ''} aria-label="前の行">◀</button>
+        <span>${idx + 1} / ${set.lines.length} 行目</span>
+        <button class="day-nav-arrow" data-action="shiftShadowLine" data-delta="1" ${idx === set.lines.length - 1 ? 'disabled' : ''} aria-label="次の行">▶</button>
+      </div>
+      <div class="shadow-line">
+        <span class="line-sp">${SPEAKER_ICON[line.sp]}</span>
+        ${session.hideScript ? '<span class="muted">（スクリプトは隠しています）</span>' : `<span class="line-en">${line.en}</span>`}
+      </div>
+      ${session.hideScript ? '' : `<p class="muted line-ja" style="margin:6px 0 0;">${line.ja}</p>`}
+      <div class="shadow-btns">
+        <button class="btn" data-action="speakLine" data-i="${idx}">🔊 お手本を聞く</button>
+        ${canRec ? (session.recording
+          ? '<button class="btn rec-btn recording" data-action="stopRecording">■ 録音をとめる</button>'
+          : '<button class="btn rec-btn" data-action="startRecording">🎙 お手本と一緒に言って録音</button>')
+          : '<p class="muted">この端末・ブラウザは録音に対応していません。お手本を聞いて声に出して練習しよう。</p>'}
+        ${recUrl && !session.recording ? `<div class="row-flex">
+          <button class="btn secondary" data-action="playMyVoice">▶ 自分の声</button>
+          <button class="btn secondary" data-action="compareVoice">🔁 聞き比べ</button>
+        </div>` : ''}
+      </div>
+      ${session.recError ? `<p class="explain ng" style="margin-top:10px;">${session.recError}</p>` : ''}
+      ${canRec ? '<p class="muted" style="margin:10px 0 0; font-size:0.8125rem;">🎧 イヤホンを使うと、お手本の声が録音に入らず聞き比べやすくなります。録音はこの画面の中だけで、保存も送信もしません。</p>' : ''}
+    </div>
+    <div class="card">
+      <p style="margin-top:0;"><strong>通しで練習</strong> <span class="muted">全体を流しながら、止まらずについていこう</span></p>
+      <div class="row-flex">
+        <button class="btn secondary" data-action="playAllLines">▶ 通しで流す</button>
+        <button class="btn secondary" data-action="stopAudio">■ 止める</button>
+      </div>
+    </div>
+    <div class="actionbar"><button class="btn" data-action="completeListening">✅ シャドーイングおわり（+${CONFIG.game.deepStudyXp} XP）</button></div>
+    <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitListening">✕ 途中でやめる</button></p>
   `;
 }
 
@@ -3052,6 +4021,8 @@ function renderCalendar(app) {
         <h2>🐾 ${selectedKey}の記録</h2>
         <p>🔤 語彙: ${detail.vocabQuestionsAnswered}問（クイズ${detail.vocabQuizzesCompleted}回）</p>
         <p>📐 文法: ${detail.grammarQuestionsAnswered}問（完了ユニット${detail.grammarUnitsCompleted.length}）</p>
+        ${detail.readingSetsCompleted ? `<p>🔍 精読: ${detail.readingSetsCompleted}本</p>` : ''}
+        ${detail.listeningSetsCompleted ? `<p>🎧 シャドーイング: ${detail.listeningSetsCompleted}本</p>` : ''}
       </div>` : (selectedKey ? `<div class="card"><p class="muted">この日は記録がありません</p></div>` : '')}
     <div class="actionbar"><a class="btn secondary" href="#/home">ホームに戻る</a></div>
   `;
@@ -3179,6 +4150,12 @@ function renderHelp(app) {
         <li>📐 <strong>文法</strong>：${GRAMMAR_UNITS.length}ユニット。解説を読んでからクイズ。「つぎはここ！」の順に進めるのがおすすめ</li>
       </ul>
       <p>ホームの「語彙をやる」「文法をやる」から開けます。</p>`)}
+    ${item('🔍', '精読・シャドーイング', `
+      <ul>
+        <li>🔍 <strong>精読</strong>（Part7形式・${READING_SETS.length}本）：①辞書なしで解く → ②1文ずつタップして和訳と文の骨組みを確認 → ③黄色の文（答えの根拠）を見直す</li>
+        <li>🎧 <strong>シャドーイング</strong>（Part3・4形式・${LISTENING_SETS.length}本）：①聞いて解く → ②スクリプトと和訳で意味を確認 → ③1行ずつお手本を追いかけて言う（🎙録音して聞き比べ）→ ④スクリプトを隠して仕上げ</li>
+      </ul>
+      <p>1本おわるごとに +${G.deepStudyXp}XP。音声は端末の読み上げ機能、録音はその場だけで保存も送信もしません。マイクを使うときは許可を求められます。</p>`)}
     ${item('🎯', '目標と診断・学習メニュー', `
       <p>TOEICのパートごとの正答率を入れると、苦手なところを見つけて1週間の学習メニューを作ります（3分ほど）。</p>
       <ul>
@@ -4025,6 +5002,85 @@ const ACTIONS = {
   speakWord: (d, e) => { if (e) e.stopPropagation(); speakWord(d.word); },
   setSpeakAuto: (d) => { DATA.settings.speakAuto = d.on === '1'; save(DATA); render(); },
   setSpeakAccent: (d) => { DATA.settings.speakAccent = d.lang; save(DATA); render(); speakWord('negotiate'); },
+  // --- 精読 ---
+  answerReading: (d) => {
+    const s = APP_STATE.readingSession;
+    const set = s && READING_SETS.find((x) => x.id === s.setId);
+    if (!set) return;
+    answerDeepQuestion(s, set, Number(d.q), Number(d.c), 'reading');
+    render();
+  },
+  readingStudy: () => { APP_STATE.readingSession.phase = 'study'; render(); scrollToTop(); },
+  toggleSentence: (d, e) => {
+    if (e && e.target.closest('.speak-btn')) return;
+    const s = APP_STATE.readingSession;
+    s.open[d.key] = !s.open[d.key];
+    render();
+  },
+  openAllSentences: (d) => {
+    const s = APP_STATE.readingSession;
+    const set = READING_SETS.find((x) => x.id === s.setId);
+    s.open = {};
+    if (d.open === '1') set.docs.forEach((doc, di) => doc.sentences.forEach((_, i) => { s.open[`${di}-${i}`] = true; }));
+    render();
+  },
+  completeReading: () => { completeDeepSession(APP_STATE.readingSession, 'reading'); render(); scrollToTop(); },
+  restartReading: () => { startReadingSession(APP_STATE.readingSession.setId); render(); scrollToTop(); },
+  quitReading: () => { APP_STATE.readingSession = null; location.hash = '#/reading'; },
+  // --- シャドーイング ---
+  answerListening: (d) => {
+    const s = APP_STATE.listeningSession;
+    const set = s && LISTENING_SETS.find((x) => x.id === s.setId);
+    if (!set) return;
+    answerDeepQuestion(s, set, Number(d.q), Number(d.c), 'listening');
+    render();
+  },
+  listeningPhase: (d) => {
+    stopSpeech();
+    stopShadowRecording();
+    APP_STATE.listeningSession.phase = d.phase;
+    APP_STATE.listeningSession.lineIndex = 0;
+    render();
+    scrollToTop();
+  },
+  setShadowSpeed: (d) => { APP_STATE.listeningSession.speed = Number(d.rate); render(); },
+  playAllLines: () => {
+    const s = APP_STATE.listeningSession;
+    const set = LISTENING_SETS.find((x) => x.id === s.setId);
+    speakSequence(set.lines.map((l, i) => ({ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : null })), { rate: s.speed, gap: 450 });
+  },
+  stopAudio: () => { stopSpeech(); if (recAudio) recAudio.pause(); },
+  speakLine: (d) => {
+    const s = APP_STATE.listeningSession;
+    const set = LISTENING_SETS.find((x) => x.id === s.setId);
+    const i = Number(d.i);
+    const l = set.lines[i];
+    speakSequence([{ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : '.shadow-line' }], { rate: s.speed });
+  },
+  shiftShadowLine: (d) => {
+    const s = APP_STATE.listeningSession;
+    const set = LISTENING_SETS.find((x) => x.id === s.setId);
+    stopSpeech();
+    stopShadowRecording();
+    s.lineIndex = Math.max(0, Math.min(set.lines.length - 1, s.lineIndex + Number(d.delta)));
+    s.recError = null;
+    render();
+  },
+  toggleHideScript: () => { const s = APP_STATE.listeningSession; s.hideScript = !s.hideScript; render(); },
+  startRecording: () => { startShadowRecording(); },
+  stopRecording: () => { stopSpeech(); stopShadowRecording(); },
+  playMyVoice: () => { stopSpeech(); playRecording(APP_STATE.listeningSession.recordings[APP_STATE.listeningSession.lineIndex]); },
+  // お手本 → 自分の声 の順に流す
+  compareVoice: () => {
+    const s = APP_STATE.listeningSession;
+    const set = LISTENING_SETS.find((x) => x.id === s.setId);
+    const l = set.lines[s.lineIndex];
+    const url = s.recordings[s.lineIndex];
+    speakSequence([{ text: l.en, sp: l.sp, el: '.shadow-line' }], { rate: s.speed, onDone: () => setTimeout(() => playRecording(url), 400) });
+  },
+  completeListening: () => { stopSpeech(); stopShadowRecording(); completeDeepSession(APP_STATE.listeningSession, 'listening'); render(); scrollToTop(); },
+  restartListening: () => { startListeningSession(APP_STATE.listeningSession.setId); render(); scrollToTop(); },
+  quitListening: () => { stopSpeech(); stopShadowRecording(); APP_STATE.listeningSession = null; location.hash = '#/listening'; },
   flipCard: () => { APP_STATE.flashSession.flipped = !APP_STATE.flashSession.flipped; APP_STATE.flashJustFlipped = true; render(); },
   nextCard: () => { advanceFlashcard(1); },
   prevCard: () => { advanceFlashcard(-1); },
@@ -4130,6 +5186,7 @@ if (typeof window !== 'undefined') {
     });
     if (!location.hash) location.hash = DATA.progress.game.onboarded ? '#/home' : '#/welcome';
     render();
+    window.addEventListener('hashchange', () => { stopSpeech(); stopShadowRecording(); });
     window.addEventListener('hashchange', render);
     startCatIdleLoop();
     if (!hasStoredCloudSession()) initCloud().catch(() => {}); // 部品の準備だけしておく
