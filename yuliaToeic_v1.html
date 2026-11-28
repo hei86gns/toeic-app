@@ -3125,7 +3125,12 @@ async function startShadowRecording() {
   s.recPreparing = false;
   s.recording = true;
   render();
-  const autoStop = () => { REC.timer = setTimeout(stopShadowRecording, 1500); }; // お手本が終わって1.5秒で止める
+  // お手本が終わってから、言い終わるまで待って止める(シャドーイングは少し遅れて追いかけるので、文の長さの半分か3秒の長いほう)
+  const modelStartedAt = { t: 0 };
+  const autoStop = () => {
+    const modelSec = modelStartedAt.t ? (Date.now() - modelStartedAt.t) / 1000 : 3;
+    REC.timer = setTimeout(stopShadowRecording, Math.max(3000, modelSec * 500));
+  };
   if (together && bytesP) {
     // お手本をWeb Audioで流しながら録音
     const ctx = newModelAudioCtx(REC.stream);
@@ -3144,11 +3149,14 @@ async function startShadowRecording() {
       const el = document.querySelector('.shadow-line');
       if (el) el.classList.add('speaking');
       node.start();
+      modelStartedAt.t = Date.now();
       s.recDebug += ` / 再生時ctx=${ctx.state}`;
     } else {
+      modelStartedAt.t = Date.now();
       speakSequence([modelItem], { rate: s.speed, onDone: autoStop }); // 読み込めなければ従来の方法
     }
   } else if (together) {
+    modelStartedAt.t = Date.now();
     speakSequence([modelItem], { rate: s.speed, onDone: autoStop }); // MP3がない行は端末の読み上げ
   } else {
     REC.timer = setTimeout(stopShadowRecording, 20000); // 止め忘れ防止(20秒)
@@ -4170,7 +4178,7 @@ function renderListeningSet(app, setId) {
         <button class="btn" data-action="speakLine" data-i="${idx}">🔊 お手本を聞く</button>
         ${canRec ? (session.recording
           ? `<button class="btn rec-btn recording" data-action="stopRecording">■ 録音をとめる</button>
-             <p class="rec-status">● 録音中…${session.recTogether ? 'お手本を追いかけて言おう' : '言い終わったら「■ 録音をとめる」をタップ'}</p>`
+             <p class="rec-status">● 録音中…${session.recTogether ? 'お手本を追いかけて言おう（言い終わると自動で止まります）' : '言い終わったら「■ 録音をとめる」をタップ'}</p>`
           : session.recPreparing
             ? '<button class="btn rec-btn" disabled>🎙 マイク準備中…</button>'
             : `<button class="btn rec-btn" data-action="startRecording">${session.recTogether ? '🎙 お手本と一緒に言って録音' : '🎙 まねして言って録音'}</button>`)
@@ -4181,7 +4189,7 @@ function renderListeningSet(app, setId) {
         </div>` : ''}
       </div>
       ${session.recError ? `<p class="explain ng" style="margin-top:10px;">${session.recError}</p>` : ''}
-      ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}${session.recInfo.micMuted ? '・マイク中断あり' : ''}）${session.recInfo.mic ? `<br>マイク：${escapeHtml(session.recInfo.mic)}` : ''}${session.recInfo.debug ? `<br>${escapeHtml(session.recInfo.debug)}` : ''}</p>` : ''}
+      ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}${session.recInfo.micMuted ? '・マイク中断あり' : ''}）</p>` : ''}
       ${canRec ? `<label class="toggle-row" style="margin-top:10px;"><input type="checkbox" data-action="toggleRecTogether" ${session.recTogether ? 'checked' : ''} ${session.recording || session.recPreparing ? 'disabled' : ''}> 🎧 イヤホンでお手本と一緒に録音する</label>
       <p class="muted" style="margin:6px 0 0; font-size:0.8125rem;">${session.recTogether
         ? 'イヤホンをつけて使ってね。iPhoneはマイクを使っている間、スピーカーの音がとても小さくなります。'
