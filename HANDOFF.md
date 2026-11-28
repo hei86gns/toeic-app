@@ -219,7 +219,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - **音声**：`speakSequence()`で1行ずつ連続再生。Web Speech APIには性別の情報がないので、声の名前（Samantha＝女性、Alex/Daniel＝男性など）で男女を推定する（`isFemaleVoice`/`isMaleVoice`）。選んだアクセントに男女の声がなければ、他の英語の声（`englishVoicePool()`。米・英・豪・カナダ・NZ優先）から探す。それでもなければ相手役と別の声を使う。声の高さ（pitch）は機械っぽくなるので変えない。
 - **録音**：MediaRecorder。録音はその画面の中のメモリだけ（`URL.createObjectURL`）で、保存も送信もしない。録り終わったらマイクを止める。
   - iPhoneはマイク使用中、音が通話用の小さいスピーカーに切りかわり、お手本がほぼ聞こえない（WebKitの既知の問題）。そのため**標準は「🎙 まねして言って録音」**＝お手本は流さず自分の声だけ録る（手動で止める／20秒で自動停止）。チェック「🎧 イヤホンでお手本と一緒に録音する」（`session.recTogether`）をオンにすると、お手本を流しながら録音し、終わって1.5秒で自動停止（マイクはエコー除去オフだとiPhoneで声が録れなかったため標準設定）。
-  - 「お手本と一緒に録音」のお手本は**Web Audio（AudioContext＋decodeAudioData）で流す**（`MODEL_AUDIO`/`loadModelBuffer`）。`<audio>`で流すとiPhoneは録音ファイルが無音になった（2026-11-28に実機で確認）。AudioContextはタップ直後（awaitの前）に起こし、MP3の読み込みはマイク準備と並行。MP3がない行・読み込み失敗時は従来の`speakSequence`。
+  - 「お手本と一緒に録音」のお手本は**Web Audio（AudioContext＋decodeAudioData）で流す**（`MODEL_AUDIO`/`loadModelBuffer`）。`<audio>`で流すとiPhoneは録音ファイルが無音になった（2026-11-28に実機で確認）。AudioContextは**マイク起動後に録音のたびに作り直し**、マイクもgain 0でつないでおく（`newModelAudioCtx`。マイク使用中のページは自動再生が許される）。MP3の取得はマイク準備と並行。録音後の灰色の文字にマイク名・ctx状態・audioSession等の確認用情報を出す（`recInfo.debug`）。1秒あたり1.5KB未満は無音とみなして警告（AirPodsで「一緒に録音」したら7.3秒で3KB＝無音だった）。MP3がない行・読み込み失敗時は従来の`speakSequence`。
   - タップ直後は「マイク準備中…」を出して二度押しを防ぐ（`session.recPreparing`）。`navigator.audioSession`があれば録音前に`play-and-record`、終わったら`playback`に戻す（その後の再生が小さくならないように）。
   - 自分の声・聞き比べは、お手本と同じaudio要素で流す（`speakSequence`のitemに`url`を渡す。等速固定）。iPhoneはタップ直後以外に新しいaudio要素を鳴らせないため。
 - **ゲーム連動**：設問の正解でXP（`onAnswer`の`kind`='reading'/'listening'）、1本完了で`CONFIG.game.deepStudyXp`(20)。ミッション「精読を1本やる」「シャドーイングを1本やる」（`group:'deep'`＝1日にどちらか1つまで）。カレンダーの記録にも本数を表示。

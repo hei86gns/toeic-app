@@ -3027,21 +3027,32 @@ function setAudioSessionType(type) {
 }
 // 「お手本と一緒に録音」のお手本はWeb Audioで流す。<audio>で流すとiPhoneは録音中のマイクを無音にするため
 const MODEL_AUDIO = { ctx: null, src: null, buffers: new Map() };
-function modelAudioCtx() {
+// iPhoneはマイク起動「後」に作ったAudioContextでないと、録音と同時に鳴らせないことがあるので、録音のたびに作り直す
+// (マイク使用中のページは自動再生が許されるので、awaitの後に作っても鳴る)
+function newModelAudioCtx(stream) {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
-  if (!MODEL_AUDIO.ctx) MODEL_AUDIO.ctx = new AC();
-  if (MODEL_AUDIO.ctx.state !== 'running') MODEL_AUDIO.ctx.resume().catch(() => {});
-  return MODEL_AUDIO.ctx;
+  if (MODEL_AUDIO.ctx) { try { MODEL_AUDIO.ctx.close(); } catch (e) { /* 無視 */ } }
+  const ctx = new AC();
+  MODEL_AUDIO.ctx = ctx;
+  // マイクも同じAudioContextにつないでおく(音は出さない)。通話アプリと同じ「録音しながら再生」の状態にするため
+  try {
+    const mic = ctx.createMediaStreamSource(stream);
+    const mute = ctx.createGain();
+    mute.gain.value = 0;
+    mic.connect(mute).connect(ctx.destination);
+  } catch (e) { /* 無視 */ }
+  return ctx;
 }
-function loadModelBuffer(ctx, url) {
+function fetchModelBytes(url) {
   if (!MODEL_AUDIO.buffers.has(url)) {
-    const p = fetch(url).then((r) => r.arrayBuffer())
-      .then((b) => new Promise((ok, ng) => ctx.decodeAudioData(b, ok, ng))) // 古いSafariはコールバック形式のみ
-      .catch((e) => { MODEL_AUDIO.buffers.delete(url); throw e; });
+    const p = fetch(url).then((r) => r.arrayBuffer()).catch((e) => { MODEL_AUDIO.buffers.delete(url); throw e; });
     MODEL_AUDIO.buffers.set(url, p);
   }
   return MODEL_AUDIO.buffers.get(url);
+}
+function decodeModel(ctx, bytes) {
+  return new Promise((ok, ng) => ctx.decodeAudioData(bytes.slice(0), ok, ng)); // 古いSafariはコールバック形式のみ。sliceで元データを残す
 }
 function stopModelAudio() {
   if (MODEL_AUDIO.src) { MODEL_AUDIO.src.onended = null; try { MODEL_AUDIO.src.stop(); } catch (e) { /* 無視 */ } MODEL_AUDIO.src = null; }
@@ -3058,9 +3069,8 @@ async function startShadowRecording() {
   // タップの直後(awaitの前)にAudioContextを起こしておく。MP3の読み込みもマイク準備と並行して始める
   const modelItem = { text: line.en, sp: line.sp, el: '.shadow-line', audio: `${set.id}-${lineIdx}` };
   const modelUrl = together ? listenAudioFor(modelItem) : null;
-  const ctx = modelUrl ? modelAudioCtx() : null;
-  const bufferP = ctx ? loadModelBuffer(ctx, modelUrl) : null;
-  if (bufferP) bufferP.catch(() => {});
+  const bytesP = modelUrl ? fetchModelBytes(modelUrl) : null;
+  if (bytesP) bytesP.catch(() => {});
   s.recPreparing = true; // タップしたらすぐ「準備中」を出す(二度押し防止)
   s.recError = null;
   render();
@@ -3092,13 +3102,16 @@ async function startShadowRecording() {
   REC.recorder.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
   let startedAt = 0;
   let micMuted = false; // 録音中にiPhoneがマイクを止めたか(確認用)
+  s.recDebug = '';
+  const micLabel = (REC.stream.getAudioTracks()[0] || {}).label || '';
   REC.stream.getAudioTracks().forEach((t) => { t.onmute = () => { micMuted = true; }; });
   REC.recorder.onstop = () => {
     clearTimeout(REC.timer);
     const blob = new Blob(REC.chunks, { type: (REC.recorder && REC.recorder.mimeType) || mime || 'audio/mp4' });
     // 確認用：録音の長さとサイズを画面に出す(声が録れていないときに原因を切り分けるため)
-    s.recInfo = { sec: ((Date.now() - startedAt) / 1000).toFixed(1), kb: Math.round(blob.size / 1024), type: blob.type, together, micMuted };
-    if (blob.size < 2048) s.recError = `声が録れていなかったようです（${blob.size}バイト）。マイクの許可と、ほかのアプリがマイクを使っていないか確認してください。`;
+    s.recInfo = { sec: ((Date.now() - startedAt) / 1000).toFixed(1), kb: Math.round(blob.size / 1024), type: blob.type, together, micMuted, mic: micLabel, debug: s.recDebug };
+    // 無音のAACは1秒あたり約0.4KB、声が入ると数KB以上になる
+    if (blob.size < 2048 || blob.size / Math.max(0.5, (Date.now() - startedAt) / 1000) < 1500) s.recError = `声が録れていなかったようです（${Math.round(blob.size / 1024)}KB）。`;
     if (s.recordings[lineIdx]) URL.revokeObjectURL(s.recordings[lineIdx]);
     s.recordings[lineIdx] = URL.createObjectURL(blob);
     if (REC.stream) REC.stream.getTracks().forEach((t) => t.stop()); // マイクを使用中の表示を消す
@@ -3113,10 +3126,12 @@ async function startShadowRecording() {
   s.recording = true;
   render();
   const autoStop = () => { REC.timer = setTimeout(stopShadowRecording, 1500); }; // お手本が終わって1.5秒で止める
-  if (together && bufferP) {
+  if (together && bytesP) {
     // お手本をWeb Audioで流しながら録音
+    const ctx = newModelAudioCtx(REC.stream);
     let buf = null;
-    try { buf = await bufferP; } catch (e) { buf = null; }
+    try { buf = ctx ? await decodeModel(ctx, await bytesP) : null; } catch (e) { buf = null; }
+    s.recDebug = `ctx=${ctx ? ctx.state : 'なし'} / session=${navigator.audioSession ? navigator.audioSession.type : '未対応'} / mp3=${buf ? 'OK' : 'NG'}`;
     if (!s.recording || REC.recorder.state === 'inactive') return; // 読み込み中に止められた
     if (buf) {
       if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* 無視 */ } }
@@ -3129,6 +3144,7 @@ async function startShadowRecording() {
       const el = document.querySelector('.shadow-line');
       if (el) el.classList.add('speaking');
       node.start();
+      s.recDebug += ` / 再生時ctx=${ctx.state}`;
     } else {
       speakSequence([modelItem], { rate: s.speed, onDone: autoStop }); // 読み込めなければ従来の方法
     }
@@ -4165,7 +4181,7 @@ function renderListeningSet(app, setId) {
         </div>` : ''}
       </div>
       ${session.recError ? `<p class="explain ng" style="margin-top:10px;">${session.recError}</p>` : ''}
-      ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}${session.recInfo.micMuted ? '・マイク中断あり' : ''}）</p>` : ''}
+      ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}${session.recInfo.micMuted ? '・マイク中断あり' : ''}）${session.recInfo.mic ? `<br>マイク：${escapeHtml(session.recInfo.mic)}` : ''}${session.recInfo.debug ? `<br>${escapeHtml(session.recInfo.debug)}` : ''}</p>` : ''}
       ${canRec ? `<label class="toggle-row" style="margin-top:10px;"><input type="checkbox" data-action="toggleRecTogether" ${session.recTogether ? 'checked' : ''} ${session.recording || session.recPreparing ? 'disabled' : ''}> 🎧 イヤホンでお手本と一緒に録音する</label>
       <p class="muted" style="margin:6px 0 0; font-size:0.8125rem;">${session.recTogether
         ? 'イヤホンをつけて使ってね。iPhoneはマイクを使っている間、スピーカーの音がとても小さくなります。'
