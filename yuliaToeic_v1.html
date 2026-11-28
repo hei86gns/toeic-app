@@ -385,6 +385,10 @@ details p, details li{ font-size:0.875rem; }
 .rec-btn{ background:linear-gradient(135deg,#ff8fb1,#f7577f); }
 .rec-btn.recording{ animation:rec-pulse 1s ease-in-out infinite; }
 .rec-btn[disabled]{ opacity:.6; }
+.rec-mode{ text-align:left; }
+.rec-mode .segmented{ margin:6px 0 4px; }
+.rec-mode .segmented button[disabled]{ opacity:.5; }
+.rec-mode p{ margin:0; font-size:0.8125rem; }
 .rec-status{ margin:8px 0 0; color:#f7577f; font-weight:700; font-size:0.875rem; }
 @keyframes rec-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(247,87,127,.5); } 50%{ box-shadow:0 0 0 8px rgba(247,87,127,0); } }
 .study-tile.reading .st-icon{ background:linear-gradient(160deg,#4f7bff,#2bb3c0); }
@@ -4176,6 +4180,16 @@ function renderListeningSet(app, setId) {
       ${session.hideScript ? '' : `<p class="muted line-ja" style="margin:6px 0 0;">${line.ja}</p>`}
       <div class="shadow-btns">
         <button class="btn" data-action="speakLine" data-i="${idx}">🔊 お手本を聞く</button>
+        ${canRec ? `<div class="rec-mode">
+          <span class="muted">録音のしかた</span>
+          <div class="segmented">
+            <button class="${session.recTogether ? '' : 'active'}" data-action="setRecTogether" data-on="0" ${session.recording || session.recPreparing ? 'disabled' : ''}>🗣 自分だけ</button>
+            <button class="${session.recTogether ? 'active' : ''}" data-action="setRecTogether" data-on="1" ${session.recording || session.recPreparing ? 'disabled' : ''}>🎧 お手本と一緒</button>
+          </div>
+          <p class="muted">${session.recTogether
+            ? 'イヤホンをつけて使ってね。お手本を追いかけて言うと、終わったら自動で止まります。'
+            : '先に「🔊 お手本を聞く」で聞いてから、まねして言おう。'}</p>
+        </div>` : ''}
         ${canRec ? (session.recording
           ? `<button class="btn rec-btn recording" data-action="stopRecording">■ 録音をとめる</button>
              <p class="rec-status">● 録音中…${session.recTogether ? 'お手本を追いかけて言おう（言い終わると自動で止まります）' : '言い終わったら「■ 録音をとめる」をタップ'}</p>`
@@ -4190,10 +4204,7 @@ function renderListeningSet(app, setId) {
       </div>
       ${session.recError ? `<p class="explain ng" style="margin-top:10px;">${session.recError}</p>` : ''}
       ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}${session.recInfo.micMuted ? '・マイク中断あり' : ''}）</p>` : ''}
-      ${canRec ? `<label class="toggle-row" style="margin-top:10px;"><input type="checkbox" data-action="toggleRecTogether" ${session.recTogether ? 'checked' : ''} ${session.recording || session.recPreparing ? 'disabled' : ''}> 🎧 イヤホンでお手本と一緒に録音する</label>
-      <p class="muted" style="margin:6px 0 0; font-size:0.8125rem;">${session.recTogether
-        ? 'イヤホンをつけて使ってね。iPhoneはマイクを使っている間、スピーカーの音がとても小さくなります。'
-        : '先に「🔊 お手本を聞く」で聞いてから、まねして言おう。'} 録音はこの画面の中だけで、保存も送信もしません。</p>` : ''}
+      ${canRec ? '<p class="muted" style="margin:10px 0 0; font-size:0.8125rem;">録音はこの画面の中だけで、保存も送信もしません。</p>' : ''}
     </div>
     <div class="card">
       <p style="margin-top:0;"><strong>通しで練習</strong> <span class="muted">全体を流しながら、止まらずについていこう</span></p>
@@ -5345,7 +5356,8 @@ const ACTIONS = {
   },
   toggleHideScript: () => { const s = APP_STATE.listeningSession; s.hideScript = !s.hideScript; render(); },
   startRecording: () => { startShadowRecording(); },
-  toggleRecTogether: () => { const s = APP_STATE.listeningSession; s.recTogether = !s.recTogether; render(); },
+  // 押すたびに切りかえる方式だと、iPhoneで1回のタップが2回分届いたときに戻ってしまうので、押した側に決める
+  setRecTogether: (d) => { const s = APP_STATE.listeningSession; if (s.recording || s.recPreparing) return; s.recTogether = d.on === '1'; render(); },
   stopRecording: () => { stopSpeech(); stopShadowRecording(); },
   playMyVoice: () => { stopSpeech(); APP_STATE.listeningSession.recError = null; playRecording(APP_STATE.listeningSession.recordings[APP_STATE.listeningSession.lineIndex]); },
   // お手本 → 自分の声 の順に流す
