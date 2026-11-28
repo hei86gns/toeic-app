@@ -3879,7 +3879,9 @@ function deepResultHtml(session, kind, set) {
   const next = isReading ? pickNextReadingSet(DATA.progress) : pickNextListeningSet(DATA.progress);
   return `
     <div class="card center">
-      <p style="font-size:2rem; font-weight:800; margin:0;">${session.correct} / ${session.total}</p>
+      ${session.skippedQuestions
+        ? '<p style="font-size:1.25rem; font-weight:800; margin:0;">🎙 録音練習のみ（問題はスキップ）</p>'
+        : `<p style="font-size:2rem; font-weight:800; margin:0;">${session.correct} / ${session.total}</p>`}
       <p class="muted" style="margin:4px 0 0;">「${set.title}」${isReading ? '精読' : 'シャドーイング'}おわり！ +${CONFIG.game.deepStudyXp} XP ボーナス</p>
     </div>
     ${gameResultCardHtml(session)}
@@ -4004,6 +4006,7 @@ function renderListeningSet(app, setId) {
       ${allAnswered
         ? `<div class="actionbar"><button class="btn" data-action="listeningPhase" data-phase="check">② スクリプトで確認する</button></div>`
         : '<p class="center muted">ぜんぶ答えると、スクリプトと和訳が見られます</p>'}
+      <p class="center" style="margin-top:16px;"><button class="btn secondary" data-action="skipToShadow">🎙 問題をとばして録音練習へ（③シャドーイング）</button></p>
       <p class="center" style="margin-top:28px;"><button class="quit-link" data-action="quitListening">✕ 途中でやめる</button></p>
     `;
     return;
@@ -5192,6 +5195,12 @@ const ACTIONS = {
     APP_STATE.listeningSession.lineIndex = 0;
     render();
     scrollToTop();
+  },
+  // ①の問題を解かずに③シャドーイング（録音）へ。未回答があれば結果画面で点数を出さない
+  skipToShadow: () => {
+    const s = APP_STATE.listeningSession;
+    if (s.answers.some((a) => a == null)) s.skippedQuestions = true;
+    ACTIONS.listeningPhase({ phase: 'shadow' });
   },
   setShadowSpeed: (d) => { APP_STATE.listeningSession.speed = Number(d.rate); render(); },
   playAllLines: () => {
