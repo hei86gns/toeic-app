@@ -140,7 +140,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - 🔊ボタン：フラッシュカード・語彙クイズ（ごはん・苦手復習も含む）・なでなで。ちからだめしにはつけていない。
 - 自動読み上げ：新しい単語が出たときに1回だけ読む（session内の`_spokenIndex`で管理。めくる・回答で再描画しても再生しない）。設定`speakAuto`でオフにできる。
 - 声：設定`speakAccent`（米/英）。`voiceQuality()`で声を点数化し（iPhone/Macは名前が「Ava」のままで品質は`voiceURI`（com.apple.voice.enhanced…）に入るので`voiceTier()`で両方を見る）、Premium／Enhanced（拡張）／Natural・Neural／Googleの声を優先。おもしろ音声や古い合成方式の声（Fred・Eddyなど）は除外する（`speechVoicePool()`）。設定画面のプルダウンで「単語・ナレーション」「シャドーイングの女性」「シャドーイングの男性」の声を個別に選べる（`speakVoice`/`speakVoiceW`/`speakVoiceM`、''＝おまかせ）。iPhoneで拡張版の声をダウンロードする手順と、端末の英語の声の一覧（名前・voiceURI。不具合調査用）も設定画面に表示。発話の`lang`は選んだ声の`lang`に合わせる。速さ0.9。
-- **iPhoneの制約（2026-11-28 実機で確認）**：Safari／ホーム画面のWebアプリには、ダウンロードした拡張・プレミアムの声が渡されない（届くのはcompact/super-compactとおもしろ音声のみ。英国英語はDanielだけ）。端末の声では自然さに限界があるため、AI音声で作った音声ファイルを同梱する案（未対応）を検討中。
+- **iPhoneの制約（2026-11-28 実機で確認）**：Safari／ホーム画面のWebアプリには、ダウンロードした拡張・プレミアムの声が渡されない（届くのはcompact/super-compactとおもしろ音声のみ。英国英語はDanielだけ）。端末の声では自然さに限界があるため、AI音声（ElevenLabs）で作ったMP3を同梱する仕組みを用意（下記「シャドーイングのAI音声」）。
 - 声の一覧は遅れて届くことがあるので、`voiceschanged`で設定画面を描き直す。
 - 注意：iPhoneは消音モード（横のスイッチ）だと鳴らないことがある。画面移動直後の自動読み上げはブラウザに止められる場合があるが、🔊ボタンは常に使える。
 
@@ -221,6 +221,8 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - **ゲーム連動**：設問の正解でXP（`onAnswer`の`kind`='reading'/'listening'）、1本完了で`CONFIG.game.deepStudyXp`(20)。ミッション「精読を1本やる」「シャドーイングを1本やる」（`group:'deep'`＝1日にどちらか1つまで）。カレンダーの記録にも本数を表示。
 - **週次メニュー**：精読・音声知覚のブロックは「次にやるセット」（未着手を順番に→全部済んだら回数が少なく古いもの。`pickNextSet`）へのリンクになる。
 - 画面を移ると読み上げ・録音を止める（`hashchange`で`stopSpeech`/`stopShadowRecording`）。
+- **シャドーイングのAI音声（2026-11-28追加）**：`audio/listening/<setId>-<行番号>.mp3`と`manifest.json`があれば、`speakSequence()`は端末の読み上げの代わりにMP3を流す（itemの`audio`キー→`listenAudioFor()`）。manifestに記録した文と台本の`en`が違う行や、再生に失敗した行は、自動で端末の読み上げに戻る。速さは`playbackRate`で変える。iPhoneはタップ直後以外の再生を止めるので、最初のタップで同じaudio要素を一度鳴らしておく（`unlockListenAudio`）。ElevenLabs無料プランの条件として、AI音声がある画面に「音声：ElevenLabs」と表示する。
+  - MP3の作り方：`export ELEVENLABS_API_KEY=…` → `node scripts/generate-listening-audio.mjs`（`--list-voices`で声の一覧、`--dry-run`で文字数の確認だけ。声は`ELEVENLABS_VOICE_W`/`_M`で指定、省略時は米国英語の女性/男性を自動で選ぶ）。文・声・モデルが同じ行は作り直さないので、LISTENING_SETSを追加・修正したら同じコマンドを再実行すれば差分だけ作られる。APIキーはコミットしない（`.env`はgitignore済み）。
 
 ## 7Bの精密診断
 

@@ -81,6 +81,7 @@ input[type=range]{ width:100%; height:32px; accent-color:var(--primary); }
 .voice-help{ margin-top:12px; font-size:0.85rem; }
 .voice-help summary{ cursor:pointer; font-weight:700; color:var(--primary); }
 .voice-diag{ padding-left:1.2em; margin:8px 0; font-size:0.75rem; line-height:1.5; word-break:break-all; }
+.ai-credit{ font-size:0.75rem; text-align:right; margin:4px 0 0; }
 .voice-help ol{ padding-left:1.3em; margin:8px 0; line-height:1.6; }
 .center{ text-align:center; }
 .row-flex{ display:flex; gap:8px; }
@@ -2918,8 +2919,33 @@ function completeDeepSession(session, kind) {
 // --- 音声の連続再生(スクリプトを1行ずつ読む。話し手ごとに声を変える) ---
 let speechToken = 0;
 let speechHold = null; // 再生中の発話を参照しておく(参照が切れると途中で止まるブラウザがあるため)
+// --- AI音声(ElevenLabsで作ったMP3)。audio/listening/manifest.json にある行はMP3で、ない行は端末の読み上げで流す ---
+// MP3は scripts/generate-listening-audio.mjs で作る。台本(en)が変わった行は自動で端末の読み上げに戻る
+let LISTEN_AUDIO = {};
+fetch('audio/listening/manifest.json', { cache: 'no-cache' })
+  .then((r) => (r.ok ? r.json() : null))
+  .then((m) => {
+    if (!m || !m.lines) return;
+    LISTEN_AUDIO = m.lines;
+    if (location.hash.startsWith('#/listening/') && typeof render === 'function') render(); // 「音声：ElevenLabs」の表示を反映
+  })
+  .catch(() => { /* MP3がなくても端末の読み上げで動く */ });
+const listenAudioEl = typeof Audio !== 'undefined' ? new Audio() : null;
+let listenAudioUnlocked = false;
+// iPhoneは「タップの直後」以外の再生を止めるので、最初のタップで同じaudio要素を一度鳴らしておく(録音開始後の再生のため)
+function unlockListenAudio() {
+  if (listenAudioUnlocked || !listenAudioEl || !listenAudioEl.paused) return;
+  listenAudioUnlocked = true; // 1回だけ(再生中のお手本を止めないように、失敗しても繰り返さない)
+  listenAudioEl.src = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  listenAudioEl.play().catch(() => { /* 無視 */ });
+}
+function listenAudioFor(it) {
+  const m = it.audio && LISTEN_AUDIO[it.audio];
+  return m && m.text === it.text ? `audio/listening/${m.file}` : null;
+}
 function stopSpeech() {
   speechToken++;
+  if (listenAudioEl) { listenAudioEl.onended = null; listenAudioEl.onerror = null; try { listenAudioEl.pause(); } catch (e) { /* 無視 */ } }
   if (SPEECH_OK) { try { window.speechSynthesis.cancel(); } catch (e) { /* 無視 */ } }
   document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
 }
@@ -2945,7 +2971,7 @@ function makeUtterance(text, opts) {
 }
 // items: [{ text, sp, el(ハイライトするDOMのセレクタ) }]
 function speakSequence(items, opts) {
-  if (!SPEECH_OK || !items.length) return;
+  if (!items.length || (!SPEECH_OK && !items.some(listenAudioFor))) return;
   const o = opts || {};
   stopSpeech();
   const token = speechToken;
@@ -2955,16 +2981,34 @@ function speakSequence(items, opts) {
     document.querySelectorAll('.speaking').forEach((el) => el.classList.remove('speaking'));
     if (i >= items.length) { if (o.onDone) o.onDone(); return; }
     const it = items[i++];
-    const u = makeUtterance(it.text, { rate: o.rate, sp: it.sp });
     if (it.el) { const el = document.querySelector(it.el); if (el) el.classList.add('speaking'); }
-    u.onend = () => setTimeout(next, o.gap == null ? 300 : o.gap);
-    u.onerror = u.onend;
-    speechHold = u;
-    window.speechSynthesis.speak(u);
+    const after = () => setTimeout(next, o.gap == null ? 300 : o.gap);
+    const src = listenAudioFor(it);
+    const speakTts = () => {
+      if (token !== speechToken) return;
+      if (!SPEECH_OK) { after(); return; }
+      const u = makeUtterance(it.text, { rate: o.rate, sp: it.sp });
+      u.onend = after;
+      u.onerror = after;
+      speechHold = u;
+      window.speechSynthesis.speak(u);
+    };
+    if (src && listenAudioEl) {
+      // MP3を再生(速さは再生速度で。声の高さは変わらない)。再生できなければ端末の読み上げに切りかえる
+      let fellBack = false;
+      const fallback = () => { if (fellBack) return; fellBack = true; listenAudioEl.onerror = null; listenAudioEl.onended = null; speakTts(); };
+      listenAudioEl.onended = () => { if (token === speechToken) after(); };
+      listenAudioEl.onerror = fallback;
+      listenAudioEl.src = src;
+      listenAudioEl.defaultPlaybackRate = o.rate || 1; // srcを変えると速さが戻るブラウザがあるので両方に入れる
+      listenAudioEl.playbackRate = o.rate || 1;
+      listenAudioEl.play().catch(fallback);
+      return;
+    }
+    speakTts();
   };
   next();
 }
-
 // --- シャドーイングの録音(録音は端末のメモリ内だけ。保存も送信もしない) ---
 const REC = { recorder: null, stream: null, chunks: [], timer: null };
 function recSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
@@ -3007,7 +3051,7 @@ async function startShadowRecording() {
   s.recError = null;
   render();
   // お手本を流しながら録音し、お手本が終わって1.5秒たったら自動で止める
-  speakSequence([{ text: line.en, sp: line.sp, el: '.shadow-line' }], {
+  speakSequence([{ text: line.en, sp: line.sp, el: '.shadow-line', audio: `${set.id}-${lineIdx}` }], {
     rate: s.speed,
     onDone: () => { REC.timer = setTimeout(stopShadowRecording, 1500); },
   });
@@ -3931,7 +3975,10 @@ function renderListeningSet(app, setId) {
   const speedHtml = `<div class="speed-row"><span class="muted">速さ</span><div class="segmented">
     ${[0.8, 1, 1.2].map((r) => `<button class="${session.speed === r ? 'active' : ''}" data-action="setShadowSpeed" data-rate="${r}">${r === 1 ? 'ふつう' : r + '倍'}</button>`).join('')}
   </div></div>`;
-  const noSpeech = SPEECH_OK ? '' : '<p class="muted">⚠️ この端末は読み上げに対応していないため、音声が流れません。</p>';
+  const hasAiAudio = set.lines.some((l, i) => listenAudioFor({ audio: `${set.id}-${i}`, text: l.en }));
+  // ElevenLabs無料プランの利用条件として、AI音声を使う画面には提供元を表示する
+  const noSpeech = hasAiAudio ? '<p class="muted ai-credit">🎙️ 音声：ElevenLabs</p>'
+    : SPEECH_OK ? '' : '<p class="muted">⚠️ この端末は読み上げに対応していないため、音声が流れません。</p>';
 
   if (session.phase === 'done') {
     app.innerHTML = `${pageHeroHtml('listening', '🎧 シャドーイング', 'いい声だったにゃ！')}${head}${deepResultHtml(session, 'listening', set)}`;
@@ -5150,7 +5197,7 @@ const ACTIONS = {
   playAllLines: () => {
     const s = APP_STATE.listeningSession;
     const set = LISTENING_SETS.find((x) => x.id === s.setId);
-    speakSequence(set.lines.map((l, i) => ({ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : null })), { rate: s.speed, gap: 450 });
+    speakSequence(set.lines.map((l, i) => ({ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : null, audio: `${set.id}-${i}` })), { rate: s.speed, gap: 450 });
   },
   stopAudio: () => { stopSpeech(); if (recAudio) recAudio.pause(); },
   speakLine: (d) => {
@@ -5158,7 +5205,7 @@ const ACTIONS = {
     const set = LISTENING_SETS.find((x) => x.id === s.setId);
     const i = Number(d.i);
     const l = set.lines[i];
-    speakSequence([{ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : '.shadow-line' }], { rate: s.speed });
+    speakSequence([{ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : '.shadow-line', audio: `${set.id}-${i}` }], { rate: s.speed });
   },
   shiftShadowLine: (d) => {
     const s = APP_STATE.listeningSession;
@@ -5179,7 +5226,7 @@ const ACTIONS = {
     const set = LISTENING_SETS.find((x) => x.id === s.setId);
     const l = set.lines[s.lineIndex];
     const url = s.recordings[s.lineIndex];
-    speakSequence([{ text: l.en, sp: l.sp, el: '.shadow-line' }], { rate: s.speed, onDone: () => setTimeout(() => playRecording(url), 400) });
+    speakSequence([{ text: l.en, sp: l.sp, el: '.shadow-line', audio: `${set.id}-${s.lineIndex}` }], { rate: s.speed, onDone: () => setTimeout(() => playRecording(url), 400) });
   },
   completeListening: () => { stopSpeech(); stopShadowRecording(); completeDeepSession(APP_STATE.listeningSession, 'listening'); render(); scrollToTop(); },
   restartListening: () => { startListeningSession(APP_STATE.listeningSession.setId); render(); scrollToTop(); },
@@ -5284,6 +5331,7 @@ if (typeof window !== 'undefined') {
     document.getElementById('app').addEventListener('click', (e) => {
       const el = e.target.closest('[data-action]');
       if (!el) return;
+      unlockListenAudio();
       const handler = ACTIONS[el.dataset.action];
       if (handler) handler(el.dataset, e);
     });
