@@ -3038,8 +3038,8 @@ async function startShadowRecording() {
   render();
   setAudioSessionType('play-and-record');
   try {
-    // イヤホン時はエコー除去を切る(お手本の音量が下がるのを防ぐ)
-    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: together ? { echoCancellation: false } : true });
+    // エコー除去を切るとiPhoneで声が録れなかったので、どちらのモードも標準の設定にする
+    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   } catch (e) {
     s.recPreparing = false;
     setAudioSessionType('playback');
@@ -3063,11 +3063,13 @@ async function startShadowRecording() {
   REC.chunks = [];
   REC.recorder.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
   let startedAt = 0;
+  let micMuted = false; // 録音中にiPhoneがマイクを止めたか(確認用)
+  REC.stream.getAudioTracks().forEach((t) => { t.onmute = () => { micMuted = true; }; });
   REC.recorder.onstop = () => {
     clearTimeout(REC.timer);
     const blob = new Blob(REC.chunks, { type: (REC.recorder && REC.recorder.mimeType) || mime || 'audio/mp4' });
     // 確認用：録音の長さとサイズを画面に出す(声が録れていないときに原因を切り分けるため)
-    s.recInfo = { sec: ((Date.now() - startedAt) / 1000).toFixed(1), kb: Math.round(blob.size / 1024), type: blob.type, together };
+    s.recInfo = { sec: ((Date.now() - startedAt) / 1000).toFixed(1), kb: Math.round(blob.size / 1024), type: blob.type, together, micMuted };
     if (blob.size < 2048) s.recError = `声が録れていなかったようです（${blob.size}バイト）。マイクの許可と、ほかのアプリがマイクを使っていないか確認してください。`;
     if (s.recordings[lineIdx]) URL.revokeObjectURL(s.recordings[lineIdx]);
     s.recordings[lineIdx] = URL.createObjectURL(blob);
@@ -4118,7 +4120,7 @@ function renderListeningSet(app, setId) {
         </div>` : ''}
       </div>
       ${session.recError ? `<p class="explain ng" style="margin-top:10px;">${session.recError}</p>` : ''}
-      ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}）</p>` : ''}
+      ${session.recInfo && !session.recording ? `<p class="muted" style="margin:6px 0 0; font-size:0.75rem;">直前の録音：${session.recInfo.sec}秒・${session.recInfo.kb}KB・${session.recInfo.type || '形式不明'}（${session.recInfo.together ? 'お手本と一緒' : '自分だけ'}${session.recInfo.micMuted ? '・マイク中断あり' : ''}）</p>` : ''}
       ${canRec ? `<label class="toggle-row" style="margin-top:10px;"><input type="checkbox" data-action="toggleRecTogether" ${session.recTogether ? 'checked' : ''} ${session.recording || session.recPreparing ? 'disabled' : ''}> 🎧 イヤホンでお手本と一緒に録音する</label>
       <p class="muted" style="margin:6px 0 0; font-size:0.8125rem;">${session.recTogether
         ? 'イヤホンをつけて使ってね。iPhoneはマイクを使っている間、スピーカーの音がとても小さくなります。'
