@@ -80,6 +80,7 @@ input[type=range]{ width:100%; height:32px; accent-color:var(--primary); }
 .voice-row select{ width:100%; padding:10px; border:1px solid var(--primary); border-radius:12px; background:transparent; color:inherit; font-size:0.9rem; }
 .voice-help{ margin-top:12px; font-size:0.85rem; }
 .voice-help summary{ cursor:pointer; font-weight:700; color:var(--primary); }
+.voice-diag{ padding-left:1.2em; margin:8px 0; font-size:0.75rem; line-height:1.5; word-break:break-all; }
 .voice-help ol{ padding-left:1.3em; margin:8px 0; line-height:1.6; }
 .center{ text-align:center; }
 .row-flex{ display:flex; gap:8px; }
@@ -2521,14 +2522,25 @@ const isMaleVoice = (v) => !isFemaleVoice(v) && MALE_VOICE_RE.test(v.name);
 // おもしろ音声(macOS/iOSの効果音的な声)と、古い合成方式の声は使わない
 const NOVELTY_VOICE_RE = /albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|grandma|grandpa|junior|rocko|eddy|flo\b|reed|sandy|shelley|ralph|fred|kathy|princess|deranged|hysterical|pipe organ/i;
 // 声の品質を点数化(高いほど自然)。Premium/拡張版やクラウドのニューラル音声を優先する
+// iPhone/Macは名前が「Ava」のままで、品質は内部ID(voiceURI)に入っている(例: com.apple.voice.enhanced.en-US.Ava)ので両方を見る
+function voiceTier(v) {
+  const s = `${v.name} ${v.voiceURI || ''}`;
+  if (/premium|プレミアム/i.test(s)) return 'premium';
+  if (/enhanced|拡張|高品質/i.test(s)) return 'enhanced';
+  if (/natural|neural|online/i.test(s)) return 'natural';
+  if (/compact|簡易/i.test(s)) return 'compact';
+  return '';
+}
+const VOICE_TIER_LABEL = { premium: 'プレミアム', enhanced: '拡張', natural: 'ナチュラル', compact: '簡易' };
 function voiceQuality(v) {
   const n = v.name;
+  const tier = voiceTier(v);
   let q = 0;
-  if (/premium|プレミアム/i.test(n)) q += 50;
-  if (/enhanced|拡張|高品質/i.test(n)) q += 40;
-  if (/natural|neural|online/i.test(n)) q += 45; // Edge/Windowsの自然な声
-  if (/^google/i.test(n)) q += 25;               // Chrome/Androidのクラウド音声
-  if (/compact|簡易/i.test(n)) q -= 20;
+  if (tier === 'premium') q += 50;
+  if (tier === 'enhanced') q += 40;
+  if (tier === 'natural') q += 45;
+  if (tier === 'compact') q -= 20;
+  if (/^google/i.test(n)) q += 25; // Chrome/Androidのクラウド音声
   if (NOVELTY_VOICE_RE.test(n)) q -= 100;
   return q;
 }
@@ -2559,7 +2571,7 @@ function speakWord(text) {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang;
     const voice = pickSpeechVoice(lang);
-    if (voice) u.voice = voice;
+    if (voice) { u.voice = voice; u.lang = voice.lang; }
     u.rate = 0.9;
     synth.speak(u);
   } catch (e) { /* 読み上げできなくてもアプリは動かす */ }
@@ -2917,7 +2929,7 @@ function makeUtterance(text, opts) {
       if (alt) voice = alt;
     }
   }
-  if (voice) u.voice = voice;
+  if (voice) { u.voice = voice; u.lang = voice.lang; } // 声と言語がずれていると、iPhoneは選んだ声を無視することがある
   return u;
 }
 // items: [{ text, sp, el(ハイライトするDOMのセレクタ) }]
@@ -4075,7 +4087,11 @@ function voiceSelectHtml() {
   const lang = DATA.settings.speakAccent || 'en-US';
   const pool = speechVoicePool(lang);
   if (!pool.length) return '<p class="muted">声の一覧を読み込み中…（表示されないときは画面を開き直してね）</p>';
-  const label = (v) => `${voiceQuality(v) >= 25 ? '★ ' : ''}${v.name}`;
+  const label = (v) => {
+    const tier = voiceTier(v);
+    const tag = tier && !/[（(]/.test(v.name) ? `（${VOICE_TIER_LABEL[tier]}）` : '';
+    return `${voiceQuality(v) >= 25 ? '★ ' : ''}${v.name}${tag}`;
+  };
   const row = (key, title, filter) => {
     const list = filter ? pool.filter(filter) : pool;
     const rest = filter ? pool.filter((v) => !filter(v)) : [];
@@ -4087,10 +4103,13 @@ function voiceSelectHtml() {
         ${opts(list)}${rest.length ? `<optgroup label="その他の声">${opts(rest)}</optgroup>` : ''}
       </select></label>`;
   };
+  const all = speechVoices.filter((v) => normVoiceLang(v).startsWith('en'));
+  const diag = all.map((v) => `<li>${escapeHtml(v.name)} <span class="muted">[${escapeHtml(v.lang)}] ${escapeHtml(v.voiceURI || '')}</span></li>`).join('');
   return `<p class="muted">使う声（★＝高音質）</p>
     ${row('speakVoice', '単語・ナレーション', null)}
     ${row('speakVoiceW', 'シャドーイングの女性', isFemaleVoice)}
-    ${row('speakVoiceM', 'シャドーイングの男性', isMaleVoice)}`;
+    ${row('speakVoiceM', 'シャドーイングの男性', isMaleVoice)}
+    <details class="voice-help"><summary>🔧 この端末で使える英語の声の一覧（${all.length}件）</summary><ul class="voice-diag">${diag}</ul></details>`;
 }
 
 function renderSettings(app) {

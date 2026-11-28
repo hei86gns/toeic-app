@@ -139,7 +139,7 @@ TOEIC学習者「ゆりあ」専用の個人用TOEIC対策アプリ。パート�
 - Web Speech API（`speechSynthesis`。端末内蔵の英語音声）で読み上げる。音声ファイルなし・オフラインでも動く。コードはセクション11の前、「単語の読み上げ」（`speakWord`／`autoSpeakOnce`／`speakBtnHtml`）。
 - 🔊ボタン：フラッシュカード・語彙クイズ（ごはん・苦手復習も含む）・なでなで。ちからだめしにはつけていない。
 - 自動読み上げ：新しい単語が出たときに1回だけ読む（session内の`_spokenIndex`で管理。めくる・回答で再描画しても再生しない）。設定`speakAuto`でオフにできる。
-- 声：設定`speakAccent`（米/英）。`voiceQuality()`で声を点数化し、Premium／Enhanced（拡張）／Natural・Neural／Googleの声を優先。おもしろ音声や古い合成方式の声（Fred・Eddyなど）は除外する（`speechVoicePool()`）。設定画面のプルダウンで「単語・ナレーション」「シャドーイングの女性」「シャドーイングの男性」の声を個別に選べる（`speakVoice`/`speakVoiceW`/`speakVoiceM`、''＝おまかせ）。iPhoneで拡張版の声をダウンロードする手順も設定画面に表示。速さ0.9。
+- 声：設定`speakAccent`（米/英）。`voiceQuality()`で声を点数化し（iPhone/Macは名前が「Ava」のままで品質は`voiceURI`（com.apple.voice.enhanced…）に入るので`voiceTier()`で両方を見る）、Premium／Enhanced（拡張）／Natural・Neural／Googleの声を優先。おもしろ音声や古い合成方式の声（Fred・Eddyなど）は除外する（`speechVoicePool()`）。設定画面のプルダウンで「単語・ナレーション」「シャドーイングの女性」「シャドーイングの男性」の声を個別に選べる（`speakVoice`/`speakVoiceW`/`speakVoiceM`、''＝おまかせ）。iPhoneで拡張版の声をダウンロードする手順と、端末の英語の声の一覧（名前・voiceURI。不具合調査用）も設定画面に表示。発話の`lang`は選んだ声の`lang`に合わせる。速さ0.9。
 - 声の一覧は遅れて届くことがあるので、`voiceschanged`で設定画面を描き直す。
 - 注意：iPhoneは消音モード（横のスイッチ）だと鳴らないことがある。画面移動直後の自動読み上げはブラウザに止められる場合があるが、🔊ボタンは常に使える。
 
