@@ -384,6 +384,8 @@ details p, details li{ font-size:0.875rem; }
 .shadow-btns .row-flex .btn{ margin:0; }
 .rec-btn{ background:linear-gradient(135deg,#ff8fb1,#f7577f); }
 .rec-btn.recording{ animation:rec-pulse 1s ease-in-out infinite; }
+.rec-btn[disabled]{ opacity:.6; }
+.rec-status{ margin:8px 0 0; color:#f7577f; font-weight:700; font-size:0.875rem; }
 @keyframes rec-pulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(247,87,127,.5); } 50%{ box-shadow:0 0 0 8px rgba(247,87,127,0); } }
 .study-tile.reading .st-icon{ background:linear-gradient(160deg,#4f7bff,#2bb3c0); }
 .study-tile.listening .st-icon{ background:linear-gradient(160deg,#1fa2a8,#34c38f); }
@@ -2940,6 +2942,7 @@ function unlockListenAudio() {
   listenAudioEl.play().catch(() => { /* 無視 */ });
 }
 function listenAudioFor(it) {
+  if (it.url) return it.url; // 自分の録音(blob URL)
   const m = it.audio && LISTEN_AUDIO[it.audio];
   return m && m.text === it.text ? `audio/listening/${m.file}` : null;
 }
@@ -2996,12 +2999,13 @@ function speakSequence(items, opts) {
     if (src && listenAudioEl) {
       // MP3を再生(速さは再生速度で。声の高さは変わらない)。再生できなければ端末の読み上げに切りかえる
       let fellBack = false;
-      const fallback = () => { if (fellBack) return; fellBack = true; listenAudioEl.onerror = null; listenAudioEl.onended = null; speakTts(); };
+      const fallback = () => { if (fellBack) return; fellBack = true; listenAudioEl.onerror = null; listenAudioEl.onended = null; if (it.url) after(); else speakTts(); };
       listenAudioEl.onended = () => { if (token === speechToken) after(); };
       listenAudioEl.onerror = fallback;
       listenAudioEl.src = src;
-      listenAudioEl.defaultPlaybackRate = o.rate || 1; // srcを変えると速さが戻るブラウザがあるので両方に入れる
-      listenAudioEl.playbackRate = o.rate || 1;
+      const rate = it.url ? 1 : (o.rate || 1); // 自分の録音はいつも等速
+      listenAudioEl.defaultPlaybackRate = rate; // srcを変えると速さが戻るブラウザがあるので両方に入れる
+      listenAudioEl.playbackRate = rate;
       listenAudioEl.play().catch(fallback);
       return;
     }
@@ -3012,15 +3016,29 @@ function speakSequence(items, opts) {
 // --- シャドーイングの録音(録音は端末のメモリ内だけ。保存も送信もしない) ---
 const REC = { recorder: null, stream: null, chunks: [], timer: null };
 function recSupported() { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder); }
+// iPhoneはマイク使用中、音が通話用の小さいスピーカーから出る(お手本がほぼ聞こえない)。
+// そのため標準は「お手本を聞いてから、自分だけで言って録音」。イヤホンのときだけ「お手本と一緒に録音」を選べる。
+function setAudioSessionType(type) {
+  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* 未対応なら無視 */ }
+}
 async function startShadowRecording() {
   const s = APP_STATE.listeningSession;
   const set = s && LISTENING_SETS.find((x) => x.id === s.setId);
-  if (!set || s.recording) return;
+  if (!set || s.recording || s.recPreparing) return;
   const lineIdx = s.lineIndex;
   const line = set.lines[lineIdx];
+  const together = !!s.recTogether;
+  stopSpeech();
+  s.recPreparing = true; // タップしたらすぐ「準備中」を出す(二度押し防止)
+  s.recError = null;
+  render();
+  setAudioSessionType('play-and-record');
   try {
-    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // イヤホン時はエコー除去を切る(お手本の音量が下がるのを防ぐ)
+    REC.stream = await navigator.mediaDevices.getUserMedia({ audio: together ? { echoCancellation: false } : true });
   } catch (e) {
+    s.recPreparing = false;
+    setAudioSessionType('playback');
     s.recError = 'マイクが使えませんでした。ブラウザの設定でマイクを「許可」にしてください。';
     render();
     return;
@@ -3031,6 +3049,9 @@ async function startShadowRecording() {
     REC.recorder = new MediaRecorder(REC.stream, mime ? { mimeType: mime } : undefined);
   } catch (e) {
     REC.stream.getTracks().forEach((t) => t.stop());
+    REC.stream = null;
+    s.recPreparing = false;
+    setAudioSessionType('playback');
     s.recError = 'この端末では録音できませんでした。';
     render();
     return;
@@ -3038,36 +3059,39 @@ async function startShadowRecording() {
   REC.chunks = [];
   REC.recorder.ondataavailable = (e) => { if (e.data && e.data.size) REC.chunks.push(e.data); };
   REC.recorder.onstop = () => {
+    clearTimeout(REC.timer);
     const blob = new Blob(REC.chunks, { type: (REC.recorder && REC.recorder.mimeType) || mime || 'audio/mp4' });
     if (s.recordings[lineIdx]) URL.revokeObjectURL(s.recordings[lineIdx]);
     s.recordings[lineIdx] = URL.createObjectURL(blob);
     if (REC.stream) REC.stream.getTracks().forEach((t) => t.stop()); // マイクを使用中の表示を消す
     REC.stream = null;
+    setAudioSessionType('playback'); // 通常のスピーカーに戻す(この後の再生が小さくならないように)
     s.recording = false;
     if (APP_STATE.listeningSession === s && location.hash.startsWith('#/listening/')) render();
   };
   REC.recorder.start();
+  s.recPreparing = false;
   s.recording = true;
-  s.recError = null;
   render();
-  // お手本を流しながら録音し、お手本が終わって1.5秒たったら自動で止める
-  speakSequence([{ text: line.en, sp: line.sp, el: '.shadow-line', audio: `${set.id}-${lineIdx}` }], {
-    rate: s.speed,
-    onDone: () => { REC.timer = setTimeout(stopShadowRecording, 1500); },
-  });
+  if (together) {
+    // お手本を流しながら録音し、お手本が終わって1.5秒たったら自動で止める
+    speakSequence([{ text: line.en, sp: line.sp, el: '.shadow-line', audio: `${set.id}-${lineIdx}` }], {
+      rate: s.speed,
+      onDone: () => { REC.timer = setTimeout(stopShadowRecording, 1500); },
+    });
+  } else {
+    REC.timer = setTimeout(stopShadowRecording, 20000); // 止め忘れ防止(20秒)
+  }
 }
 function stopShadowRecording() {
   clearTimeout(REC.timer);
   if (REC.recorder && REC.recorder.state !== 'inactive') REC.recorder.stop();
-  else if (REC.stream) { REC.stream.getTracks().forEach((t) => t.stop()); REC.stream = null; }
+  else if (REC.stream) { REC.stream.getTracks().forEach((t) => t.stop()); REC.stream = null; setAudioSessionType('playback'); }
 }
-let recAudio = null;
-function playRecording(url, onDone) {
+// 自分の声はお手本と同じaudio要素で流す(iPhoneはタップ直後以外の新しいaudio要素の再生を止めるため)
+function playRecording(url) {
   if (!url) return;
-  if (recAudio) recAudio.pause();
-  recAudio = new Audio(url);
-  recAudio.onended = () => { if (onDone) onDone(); };
-  recAudio.play().catch(() => {});
+  speakSequence([{ url, text: '' }], {});
 }
 
 function scrollToTop() {
@@ -4066,8 +4090,11 @@ function renderListeningSet(app, setId) {
       <div class="shadow-btns">
         <button class="btn" data-action="speakLine" data-i="${idx}">🔊 お手本を聞く</button>
         ${canRec ? (session.recording
-          ? '<button class="btn rec-btn recording" data-action="stopRecording">■ 録音をとめる</button>'
-          : '<button class="btn rec-btn" data-action="startRecording">🎙 お手本と一緒に言って録音</button>')
+          ? `<button class="btn rec-btn recording" data-action="stopRecording">■ 録音をとめる</button>
+             <p class="rec-status">● 録音中…${session.recTogether ? 'お手本を追いかけて言おう' : '言い終わったら「■ 録音をとめる」をタップ'}</p>`
+          : session.recPreparing
+            ? '<button class="btn rec-btn" disabled>🎙 マイク準備中…</button>'
+            : `<button class="btn rec-btn" data-action="startRecording">${session.recTogether ? '🎙 お手本と一緒に言って録音' : '🎙 まねして言って録音'}</button>`)
           : '<p class="muted">この端末・ブラウザは録音に対応していません。お手本を聞いて声に出して練習しよう。</p>'}
         ${recUrl && !session.recording ? `<div class="row-flex">
           <button class="btn secondary" data-action="playMyVoice">▶ 自分の声</button>
@@ -4075,7 +4102,10 @@ function renderListeningSet(app, setId) {
         </div>` : ''}
       </div>
       ${session.recError ? `<p class="explain ng" style="margin-top:10px;">${session.recError}</p>` : ''}
-      ${canRec ? '<p class="muted" style="margin:10px 0 0; font-size:0.8125rem;">🎧 イヤホンを使うと、お手本の声が録音に入らず聞き比べやすくなります。録音はこの画面の中だけで、保存も送信もしません。</p>' : ''}
+      ${canRec ? `<label class="toggle-row" style="margin-top:10px;"><input type="checkbox" data-action="toggleRecTogether" ${session.recTogether ? 'checked' : ''} ${session.recording || session.recPreparing ? 'disabled' : ''}> 🎧 イヤホンでお手本と一緒に録音する</label>
+      <p class="muted" style="margin:6px 0 0; font-size:0.8125rem;">${session.recTogether
+        ? 'イヤホンをつけて使ってね。iPhoneはマイクを使っている間、スピーカーの音がとても小さくなります。'
+        : '先に「🔊 お手本を聞く」で聞いてから、まねして言おう。'} 録音はこの画面の中だけで、保存も送信もしません。</p>` : ''}
     </div>
     <div class="card">
       <p style="margin-top:0;"><strong>通しで練習</strong> <span class="muted">全体を流しながら、止まらずについていこう</span></p>
@@ -5208,7 +5238,7 @@ const ACTIONS = {
     const set = LISTENING_SETS.find((x) => x.id === s.setId);
     speakSequence(set.lines.map((l, i) => ({ text: l.en, sp: l.sp, el: s.phase === 'check' ? `#line-${i}` : null, audio: `${set.id}-${i}` })), { rate: s.speed, gap: 450 });
   },
-  stopAudio: () => { stopSpeech(); if (recAudio) recAudio.pause(); },
+  stopAudio: () => { stopSpeech(); },
   speakLine: (d) => {
     const s = APP_STATE.listeningSession;
     const set = LISTENING_SETS.find((x) => x.id === s.setId);
@@ -5227,6 +5257,7 @@ const ACTIONS = {
   },
   toggleHideScript: () => { const s = APP_STATE.listeningSession; s.hideScript = !s.hideScript; render(); },
   startRecording: () => { startShadowRecording(); },
+  toggleRecTogether: () => { const s = APP_STATE.listeningSession; s.recTogether = !s.recTogether; render(); },
   stopRecording: () => { stopSpeech(); stopShadowRecording(); },
   playMyVoice: () => { stopSpeech(); playRecording(APP_STATE.listeningSession.recordings[APP_STATE.listeningSession.lineIndex]); },
   // お手本 → 自分の声 の順に流す
@@ -5235,7 +5266,9 @@ const ACTIONS = {
     const set = LISTENING_SETS.find((x) => x.id === s.setId);
     const l = set.lines[s.lineIndex];
     const url = s.recordings[s.lineIndex];
-    speakSequence([{ text: l.en, sp: l.sp, el: '.shadow-line', audio: `${set.id}-${s.lineIndex}` }], { rate: s.speed, onDone: () => setTimeout(() => playRecording(url), 400) });
+    const items = [{ text: l.en, sp: l.sp, el: '.shadow-line', audio: `${set.id}-${s.lineIndex}` }];
+    if (url) items.push({ url, text: '' });
+    speakSequence(items, { rate: s.speed, gap: 400 });
   },
   completeListening: () => { stopSpeech(); stopShadowRecording(); completeDeepSession(APP_STATE.listeningSession, 'listening'); render(); scrollToTop(); },
   restartListening: () => { startListeningSession(APP_STATE.listeningSession.setId); render(); scrollToTop(); },
