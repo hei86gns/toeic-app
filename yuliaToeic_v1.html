@@ -3025,6 +3025,28 @@ function recSupported() { return !!(navigator.mediaDevices && navigator.mediaDev
 function setAudioSessionType(type) {
   try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) { /* 未対応なら無視 */ }
 }
+// 「お手本と一緒に録音」のお手本はWeb Audioで流す。<audio>で流すとiPhoneは録音中のマイクを無音にするため
+const MODEL_AUDIO = { ctx: null, src: null, buffers: new Map() };
+function modelAudioCtx() {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  if (!MODEL_AUDIO.ctx) MODEL_AUDIO.ctx = new AC();
+  if (MODEL_AUDIO.ctx.state !== 'running') MODEL_AUDIO.ctx.resume().catch(() => {});
+  return MODEL_AUDIO.ctx;
+}
+function loadModelBuffer(ctx, url) {
+  if (!MODEL_AUDIO.buffers.has(url)) {
+    const p = fetch(url).then((r) => r.arrayBuffer())
+      .then((b) => new Promise((ok, ng) => ctx.decodeAudioData(b, ok, ng))) // 古いSafariはコールバック形式のみ
+      .catch((e) => { MODEL_AUDIO.buffers.delete(url); throw e; });
+    MODEL_AUDIO.buffers.set(url, p);
+  }
+  return MODEL_AUDIO.buffers.get(url);
+}
+function stopModelAudio() {
+  if (MODEL_AUDIO.src) { MODEL_AUDIO.src.onended = null; try { MODEL_AUDIO.src.stop(); } catch (e) { /* 無視 */ } MODEL_AUDIO.src = null; }
+  document.querySelectorAll('.shadow-line.speaking').forEach((el) => el.classList.remove('speaking'));
+}
 async function startShadowRecording() {
   const s = APP_STATE.listeningSession;
   const set = s && LISTENING_SETS.find((x) => x.id === s.setId);
@@ -3033,6 +3055,12 @@ async function startShadowRecording() {
   const line = set.lines[lineIdx];
   const together = !!s.recTogether;
   stopSpeech();
+  // タップの直後(awaitの前)にAudioContextを起こしておく。MP3の読み込みもマイク準備と並行して始める
+  const modelItem = { text: line.en, sp: line.sp, el: '.shadow-line', audio: `${set.id}-${lineIdx}` };
+  const modelUrl = together ? listenAudioFor(modelItem) : null;
+  const ctx = modelUrl ? modelAudioCtx() : null;
+  const bufferP = ctx ? loadModelBuffer(ctx, modelUrl) : null;
+  if (bufferP) bufferP.catch(() => {});
   s.recPreparing = true; // タップしたらすぐ「準備中」を出す(二度押し防止)
   s.recError = null;
   render();
@@ -3084,18 +3112,35 @@ async function startShadowRecording() {
   s.recPreparing = false;
   s.recording = true;
   render();
-  if (together) {
-    // お手本を流しながら録音し、お手本が終わって1.5秒たったら自動で止める
-    speakSequence([{ text: line.en, sp: line.sp, el: '.shadow-line', audio: `${set.id}-${lineIdx}` }], {
-      rate: s.speed,
-      onDone: () => { REC.timer = setTimeout(stopShadowRecording, 1500); },
-    });
+  const autoStop = () => { REC.timer = setTimeout(stopShadowRecording, 1500); }; // お手本が終わって1.5秒で止める
+  if (together && bufferP) {
+    // お手本をWeb Audioで流しながら録音
+    let buf = null;
+    try { buf = await bufferP; } catch (e) { buf = null; }
+    if (!s.recording || REC.recorder.state === 'inactive') return; // 読み込み中に止められた
+    if (buf) {
+      if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { /* 無視 */ } }
+      const node = ctx.createBufferSource();
+      node.buffer = buf;
+      node.playbackRate.value = s.speed || 1;
+      node.connect(ctx.destination);
+      node.onended = () => { if (MODEL_AUDIO.src === node) { MODEL_AUDIO.src = null; stopModelAudio(); autoStop(); } };
+      MODEL_AUDIO.src = node;
+      const el = document.querySelector('.shadow-line');
+      if (el) el.classList.add('speaking');
+      node.start();
+    } else {
+      speakSequence([modelItem], { rate: s.speed, onDone: autoStop }); // 読み込めなければ従来の方法
+    }
+  } else if (together) {
+    speakSequence([modelItem], { rate: s.speed, onDone: autoStop }); // MP3がない行は端末の読み上げ
   } else {
     REC.timer = setTimeout(stopShadowRecording, 20000); // 止め忘れ防止(20秒)
   }
 }
 function stopShadowRecording() {
   clearTimeout(REC.timer);
+  stopModelAudio();
   if (REC.recorder && REC.recorder.state !== 'inactive') REC.recorder.stop();
   else if (REC.stream) { REC.stream.getTracks().forEach((t) => t.stop()); REC.stream = null; setAudioSessionType('playback'); }
 }
